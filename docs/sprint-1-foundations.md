@@ -52,3 +52,5 @@ Add the real Identity Service implementation:
 - Admin/customer roles.
 - Email confirmation token generation.
 - Outbox record for `UserRegisteredIntegrationEvent`.
+
+See `docs/identity-service.md` for the first implementation pass.

@@ -9,3 +9,36 @@ GET {{Ecommerce.Identity.Api_HostAddress}}/api/identity/version
 Accept: application/json
 
 ###
+
+POST {{Ecommerce.Identity.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "customer@example.com",
+  "password": "Customer12345!",
+  "fullName": "Customer Example",
+  "confirmationBaseUrl": "http://localhost:5052/api/auth/confirm-email"
+}
+
+###
+
+GET {{Ecommerce.Identity.Api_HostAddress}}/api/auth/confirm-email?userId={{userId}}&token={{emailConfirmationToken}}
+Accept: application/json
+
+###
+
+POST {{Ecommerce.Identity.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@example.com",
+  "password": "Customer12345!"
+}
+
+###
+
+GET {{Ecommerce.Identity.Api_HostAddress}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###

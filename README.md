@@ -65,3 +65,11 @@ Build it with:
 ```powershell
 dotnet build backend/Ecommerce.slnx
 ```
+
+## Implemented Services
+
+- Identity Service: registration, email confirmation, login, JWT, roles, admin seed, and outbox persistence.
+
+See:
+
+- `docs/identity-service.md`

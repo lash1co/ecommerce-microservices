@@ -1,11 +1,42 @@
+using Ecommerce.Identity.Application.Abstractions;
+using Ecommerce.Identity.Infrastructure.Authentication;
+using Ecommerce.Identity.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ecommerce.Identity.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddIdentityInfrastructure(this IServiceCollection services)
+    public static IServiceCollection AddIdentityInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+        services.Configure<AdminUserOptions>(configuration.GetSection(AdminUserOptions.SectionName));
+
+        services.AddDbContext<IdentityServiceDbContext>(options =>
+            options.UseSqlServer(configuration.GetConnectionString("IdentityDatabase")));
+
+        services
+            .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.SignIn.RequireConfirmedEmail = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+            })
+            .AddEntityFrameworkStores<IdentityServiceDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.AddScoped<IUserAccountService, UserAccountService>();
+        services.AddSingleton<JwtTokenFactory>();
+
         return services;
     }
 }
