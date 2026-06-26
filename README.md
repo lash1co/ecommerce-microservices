@@ -16,7 +16,7 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/sprint-1-foundations
+feature/user-registration-notifications
 ```
 
 This branch starts the monorepo foundation.
@@ -26,6 +26,7 @@ This branch starts the monorepo foundation.
 ```txt
 backend/
   building-blocks/
+  contracts/
   services/
     api-gateway/
     identity-service/
@@ -68,8 +69,10 @@ dotnet build backend/Ecommerce.slnx
 
 ## Implemented Services
 
-- Identity Service: registration, email confirmation, login, JWT, roles, admin seed, and outbox persistence.
+- Identity Service: registration, email confirmation, login, JWT, roles, admin seed, and an Outbox publisher.
+- Notification Service: RabbitMQ consumer, Inbox deduplication, persistent email queue, SMTP retries, and MailHog delivery.
 
 See:
 
 - `docs/identity-service.md`
+- `docs/user-registration-notifications.md`

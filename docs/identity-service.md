@@ -18,7 +18,7 @@ Identity Service uses SQL Server.
 Default local connection string:
 
 ```txt
-Server=localhost,1433;Database=Ecommerce.Identity;User Id=sa;Password=Your_strong_password123!;TrustServerCertificate=True
+Server=localhost,1433;Database=Ecommerce.Identity;User Id=sa;Password=Your_strong_password123!;Encrypt=False;TrustServerCertificate=True
 ```
 
 The service applies EF Core migrations on startup through `IdentityDatabaseInitializer`.
@@ -50,19 +50,16 @@ GET  /api/auth/me
 2. Identity creates the user with role `Customer`.
 3. Identity generates an email confirmation token.
 4. Identity stores `UserRegisteredIntegrationEvent` in the outbox.
-5. Notification Service will later consume this event and send the confirmation email.
+5. The Outbox worker publishes the event to RabbitMQ.
+6. Notification Service consumes the event and sends the confirmation email.
 
 For local development, the register response includes `confirmationUrl` so the flow can be tested before the Notification Service consumes RabbitMQ events.
 
-## Current Outbox Status
-
-Implemented:
+## Outbox Delivery
 
 - Outbox table.
-- Outbox message persistence during customer registration.
-
-Pending:
-
-- Background publisher.
-- RabbitMQ exchange/queue conventions.
-- Notification Service consumer.
+- Atomic persistence with user registration.
+- Background polling in bounded batches.
+- Persistent RabbitMQ messages and publisher confirms.
+- Attempt and error tracking.
+- A message is marked as processed only after RabbitMQ confirms publication.

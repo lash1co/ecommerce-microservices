@@ -1,6 +1,8 @@
 using Ecommerce.Identity.Application.Abstractions;
 using Ecommerce.Identity.Infrastructure.Authentication;
+using Ecommerce.Identity.Infrastructure.Outbox;
 using Ecommerce.Identity.Infrastructure.Persistence;
+using Ecommerce.BuildingBlocks.Messaging;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -16,6 +18,8 @@ public static class DependencyInjection
     {
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<AdminUserOptions>(configuration.GetSection(AdminUserOptions.SectionName));
+        services.Configure<OutboxOptions>(configuration.GetSection(OutboxOptions.SectionName));
+        services.AddRabbitMqMessaging(configuration);
 
         services.AddDbContext<IdentityServiceDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("IdentityDatabase")));
@@ -36,6 +40,7 @@ public static class DependencyInjection
 
         services.AddScoped<IUserAccountService, UserAccountService>();
         services.AddSingleton<JwtTokenFactory>();
+        services.AddHostedService<OutboxPublisherWorker>();
 
         return services;
     }

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Ecommerce.BuildingBlocks.Abstractions.Outbox;
 using Ecommerce.Identity.Application.Abstractions;
 using Ecommerce.Identity.Application.Authentication;
-using Ecommerce.Identity.Application.IntegrationEvents;
+using Ecommerce.Identity.Contracts.IntegrationEvents;
 using Ecommerce.Identity.Domain.Users;
 using Ecommerce.Identity.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;

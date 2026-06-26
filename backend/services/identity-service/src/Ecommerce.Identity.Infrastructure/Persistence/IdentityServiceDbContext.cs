@@ -39,6 +39,7 @@ public sealed class IdentityServiceDbContext(DbContextOptions<IdentityServiceDbC
             entity.Property(message => message.Content).IsRequired();
             entity.Property(message => message.OccurredOnUtc).IsRequired();
             entity.Property(message => message.Error).HasMaxLength(1000);
+            entity.Property(message => message.Attempts).IsRequired();
             entity.HasIndex(message => message.ProcessedOnUtc);
         });
     }

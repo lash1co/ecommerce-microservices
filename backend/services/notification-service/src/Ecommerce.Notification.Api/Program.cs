@@ -1,10 +1,16 @@
 using Ecommerce.Notification.Infrastructure;
+using Ecommerce.Notification.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddNotificationInfrastructure();
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+
+builder.Services.AddNotificationInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+await NotificationDatabaseInitializer.InitializeAsync(app.Services);
 
 app.MapGet("/health", () => Results.Ok(new
 {

@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ecommerce.Identity.Domain\Ecommerce.Identity.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\building-blocks\Ecommerce.BuildingBlocks.Abstractions\Ecommerce.BuildingBlocks.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\contracts\Ecommerce.Identity.Contracts\Ecommerce.Identity.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

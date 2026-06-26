@@ -9,4 +9,13 @@ public sealed class NoOpMessageBus : IMessageBus
     {
         return Task.CompletedTask;
     }
+
+    public Task PublishAsync(
+        Guid messageId,
+        string eventType,
+        string content,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.CompletedTask;
+    }
 }

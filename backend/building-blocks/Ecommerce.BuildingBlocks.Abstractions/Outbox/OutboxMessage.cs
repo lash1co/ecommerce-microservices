@@ -16,6 +16,10 @@ public sealed class OutboxMessage
 
     public string? Error { get; private set; }
 
+    public int Attempts { get; private set; }
+
+    public DateTimeOffset? LastAttemptOnUtc { get; private set; }
+
     public static OutboxMessage FromEvent(IIntegrationEvent integrationEvent, string content)
     {
         return new OutboxMessage
@@ -30,11 +34,15 @@ public sealed class OutboxMessage
     public void MarkAsProcessed(DateTimeOffset processedOnUtc)
     {
         ProcessedOnUtc = processedOnUtc;
+        LastAttemptOnUtc = processedOnUtc;
+        Attempts++;
         Error = null;
     }
 
-    public void MarkAsFailed(string error)
+    public void MarkAsFailed(string error, DateTimeOffset attemptedOnUtc)
     {
         Error = error;
+        LastAttemptOnUtc = attemptedOnUtc;
+        Attempts++;
     }
 }
