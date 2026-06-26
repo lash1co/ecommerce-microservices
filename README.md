@@ -1,0 +1,67 @@
+# Ecommerce Microservices
+
+Ecommerce reference application built with .NET 10 microservices and a React 18 frontend.
+
+The goal of this repository is to demonstrate practical microservice patterns in a functional MVP:
+
+- Clean Architecture per service.
+- MediatR-oriented application use cases.
+- RabbitMQ integration events.
+- Outbox pattern.
+- Saga pattern for checkout.
+- Database per service.
+- JWT authentication and role-based access.
+- React 18 with TypeScript, Zustand, TanStack Query, Vitest, and Playwright.
+
+## Current Branch
+
+```txt
+feature/sprint-1-foundations
+```
+
+This branch starts the monorepo foundation.
+
+## Repository Layout
+
+```txt
+backend/
+  building-blocks/
+  services/
+    api-gateway/
+    identity-service/
+    notification-service/
+docs/
+docker-compose.yml
+```
+
+## Local Infrastructure
+
+Start the local infrastructure with:
+
+```powershell
+docker compose up -d
+```
+
+Exposed tools:
+
+- RabbitMQ Management: http://localhost:15672
+- MailHog: http://localhost:8025
+- SQL Server: localhost,1433
+- PostgreSQL: localhost,5432
+- MySQL: localhost,3306
+- MongoDB: localhost,27017
+- Redis: localhost,6379
+
+## Backend
+
+The backend solution is:
+
+```txt
+backend/Ecommerce.slnx
+```
+
+Build it with:
+
+```powershell
+dotnet build backend/Ecommerce.slnx
+```

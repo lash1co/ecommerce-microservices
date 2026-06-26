@@ -1,0 +1,11 @@
+@Ecommerce.Identity.Api_HostAddress = http://localhost:5052
+
+GET {{Ecommerce.Identity.Api_HostAddress}}/health
+Accept: application/json
+
+###
+
+GET {{Ecommerce.Identity.Api_HostAddress}}/api/identity/version
+Accept: application/json
+
+###

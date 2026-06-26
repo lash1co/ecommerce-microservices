@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/building-blocks/">
+    <Project Path="building-blocks/Ecommerce.BuildingBlocks.Abstractions/Ecommerce.BuildingBlocks.Abstractions.csproj" />
+    <Project Path="building-blocks/Ecommerce.BuildingBlocks.Messaging/Ecommerce.BuildingBlocks.Messaging.csproj" />
+  </Folder>
+  <Folder Name="/services/" />
+  <Folder Name="/services/api-gateway/" />
+  <Folder Name="/services/api-gateway/src/">
+    <Project Path="services/api-gateway/src/Ecommerce.ApiGateway/Ecommerce.ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/services/identity-service/" />
+  <Folder Name="/services/identity-service/src/">
+    <Project Path="services/identity-service/src/Ecommerce.Identity.Api/Ecommerce.Identity.Api.csproj" />
+    <Project Path="services/identity-service/src/Ecommerce.Identity.Application/Ecommerce.Identity.Application.csproj" />
+    <Project Path="services/identity-service/src/Ecommerce.Identity.Domain/Ecommerce.Identity.Domain.csproj" />
+    <Project Path="services/identity-service/src/Ecommerce.Identity.Infrastructure/Ecommerce.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/notification-service/" />
+  <Folder Name="/services/notification-service/src/">
+    <Project Path="services/notification-service/src/Ecommerce.Notification.Api/Ecommerce.Notification.Api.csproj" />
+    <Project Path="services/notification-service/src/Ecommerce.Notification.Application/Ecommerce.Notification.Application.csproj" />
+    <Project Path="services/notification-service/src/Ecommerce.Notification.Domain/Ecommerce.Notification.Domain.csproj" />
+    <Project Path="services/notification-service/src/Ecommerce.Notification.Infrastructure/Ecommerce.Notification.Infrastructure.csproj" />
+  </Folder>
+</Solution>
