@@ -1,0 +1,19 @@
+@BasketUrl = http://localhost:5285
+@CustomerToken = paste-customer-token-here
+@ProductId = 00000000-0000-0000-0000-000000000001
+
+GET {{BasketUrl}}/health
+
+###
+GET {{BasketUrl}}/api/basket
+Authorization: Bearer {{CustomerToken}}
+
+###
+POST {{BasketUrl}}/api/basket/items
+Authorization: Bearer {{CustomerToken}}
+Content-Type: application/json
+
+{
+  "productId": "{{ProductId}}",
+  "quantity": 1
+}
