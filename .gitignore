@@ -27,3 +27,5 @@ Thumbs.db
 
 # Docker volumes and generated files
 docker-data/
+storage/
+.runtime/

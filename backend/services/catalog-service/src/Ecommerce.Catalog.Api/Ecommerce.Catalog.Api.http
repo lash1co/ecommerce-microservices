@@ -1,0 +1,19 @@
+@CatalogUrl = http://localhost:5265
+@AdminToken = paste-admin-token-here
+
+GET {{CatalogUrl}}/health
+
+###
+GET {{CatalogUrl}}/api/catalog/categories
+
+###
+GET {{CatalogUrl}}/api/catalog/products?search=phone&minimumPrice=10&maximumPrice=1000&sortBy=price-asc&page=1&pageSize=20
+
+###
+POST {{CatalogUrl}}/api/catalog/categories
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "name": "Electronics"
+}

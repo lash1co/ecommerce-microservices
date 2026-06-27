@@ -11,6 +11,16 @@
   <Folder Name="/services/api-gateway/src/">
     <Project Path="services/api-gateway/src/Ecommerce.ApiGateway/Ecommerce.ApiGateway.csproj" />
   </Folder>
+  <Folder Name="/services/catalog-service/" />
+  <Folder Name="/services/catalog-service/src/">
+    <Project Path="services/catalog-service/src/Ecommerce.Catalog.Api/Ecommerce.Catalog.Api.csproj" />
+    <Project Path="services/catalog-service/src/Ecommerce.Catalog.Application/Ecommerce.Catalog.Application.csproj" />
+    <Project Path="services/catalog-service/src/Ecommerce.Catalog.Domain/Ecommerce.Catalog.Domain.csproj" />
+    <Project Path="services/catalog-service/src/Ecommerce.Catalog.Infrastructure/Ecommerce.Catalog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/catalog-service/tests/">
+    <Project Path="services/catalog-service/tests/Ecommerce.Catalog.Domain.Tests/Ecommerce.Catalog.Domain.Tests.csproj" />
+  </Folder>
   <Folder Name="/services/identity-service/" />
   <Folder Name="/services/identity-service/src/">
     <Project Path="services/identity-service/src/Ecommerce.Identity.Api/Ecommerce.Identity.Api.csproj" />

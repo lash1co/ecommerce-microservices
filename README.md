@@ -16,7 +16,7 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/user-registration-notifications
+feature/catalog-service
 ```
 
 This branch starts the monorepo foundation.
@@ -71,8 +71,10 @@ dotnet build backend/Ecommerce.slnx
 
 - Identity Service: registration, email confirmation, login, JWT, roles, admin seed, and an Outbox publisher.
 - Notification Service: RabbitMQ consumer, Inbox deduplication, persistent email queue, SMTP retries, and MailHog delivery.
+- Catalog Service: categories, product lifecycle, image uploads, admin authorization, filtering, sorting, and pagination.
 
 See:
 
 - `docs/identity-service.md`
 - `docs/user-registration-notifications.md`
+- `docs/catalog-service.md`
