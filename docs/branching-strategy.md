@@ -20,9 +20,9 @@ Examples:
 feature/sprint-1-foundations
 feature/identity-service
 feature/catalog-service
+feature/inventory-service
 feature/basket-service
 feature/ordering-payment-saga
-feature/shipping-service
 feature/review-service
 feature/react-web-app
 feature/e2e-tests

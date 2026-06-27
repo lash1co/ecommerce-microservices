@@ -5,6 +5,7 @@
   </Folder>
   <Folder Name="/contracts/">
     <Project Path="contracts/Ecommerce.Identity.Contracts/Ecommerce.Identity.Contracts.csproj" />
+    <Project Path="contracts/Ecommerce.Inventory.Contracts/Ecommerce.Inventory.Contracts.csproj" />
   </Folder>
   <Folder Name="/services/" />
   <Folder Name="/services/api-gateway/" />
@@ -27,6 +28,16 @@
     <Project Path="services/identity-service/src/Ecommerce.Identity.Application/Ecommerce.Identity.Application.csproj" />
     <Project Path="services/identity-service/src/Ecommerce.Identity.Domain/Ecommerce.Identity.Domain.csproj" />
     <Project Path="services/identity-service/src/Ecommerce.Identity.Infrastructure/Ecommerce.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/inventory-service/" />
+  <Folder Name="/services/inventory-service/src/">
+    <Project Path="services/inventory-service/src/Ecommerce.Inventory.Api/Ecommerce.Inventory.Api.csproj" />
+    <Project Path="services/inventory-service/src/Ecommerce.Inventory.Application/Ecommerce.Inventory.Application.csproj" />
+    <Project Path="services/inventory-service/src/Ecommerce.Inventory.Domain/Ecommerce.Inventory.Domain.csproj" />
+    <Project Path="services/inventory-service/src/Ecommerce.Inventory.Infrastructure/Ecommerce.Inventory.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/inventory-service/tests/">
+    <Project Path="services/inventory-service/tests/Ecommerce.Inventory.Domain.Tests/Ecommerce.Inventory.Domain.Tests.csproj" />
   </Folder>
   <Folder Name="/services/notification-service/" />
   <Folder Name="/services/notification-service/src/">

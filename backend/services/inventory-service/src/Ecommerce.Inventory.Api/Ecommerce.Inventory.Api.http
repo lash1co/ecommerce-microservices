@@ -1,0 +1,30 @@
+@InventoryUrl = http://localhost:5275
+@AdminToken = paste-admin-token-here
+@ProductId = 00000000-0000-0000-0000-000000000001
+@OrderId = 00000000-0000-0000-0000-000000000002
+
+GET {{InventoryUrl}}/health
+
+###
+PUT {{InventoryUrl}}/api/inventory/products/{{ProductId}}
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "quantityOnHand": 25
+}
+
+###
+POST {{InventoryUrl}}/api/inventory/reservations
+Authorization: Bearer {{AdminToken}}
+Content-Type: application/json
+
+{
+  "orderId": "{{OrderId}}",
+  "lines": [
+    {
+      "productId": "{{ProductId}}",
+      "quantity": 2
+    }
+  ]
+}
