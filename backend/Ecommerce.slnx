@@ -6,6 +6,8 @@
   <Folder Name="/contracts/">
     <Project Path="contracts/Ecommerce.Identity.Contracts/Ecommerce.Identity.Contracts.csproj" />
     <Project Path="contracts/Ecommerce.Inventory.Contracts/Ecommerce.Inventory.Contracts.csproj" />
+    <Project Path="contracts/Ecommerce.Ordering.Contracts/Ecommerce.Ordering.Contracts.csproj" />
+    <Project Path="contracts/Ecommerce.Payment.Contracts/Ecommerce.Payment.Contracts.csproj" />
   </Folder>
   <Folder Name="/services/" />
   <Folder Name="/services/api-gateway/" />
@@ -55,5 +57,23 @@
     <Project Path="services/notification-service/src/Ecommerce.Notification.Application/Ecommerce.Notification.Application.csproj" />
     <Project Path="services/notification-service/src/Ecommerce.Notification.Domain/Ecommerce.Notification.Domain.csproj" />
     <Project Path="services/notification-service/src/Ecommerce.Notification.Infrastructure/Ecommerce.Notification.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/ordering-service/src/">
+    <Project Path="services/ordering-service/src/Ecommerce.Ordering.Api/Ecommerce.Ordering.Api.csproj" />
+    <Project Path="services/ordering-service/src/Ecommerce.Ordering.Application/Ecommerce.Ordering.Application.csproj" />
+    <Project Path="services/ordering-service/src/Ecommerce.Ordering.Domain/Ecommerce.Ordering.Domain.csproj" />
+    <Project Path="services/ordering-service/src/Ecommerce.Ordering.Infrastructure/Ecommerce.Ordering.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/ordering-service/tests/">
+    <Project Path="services/ordering-service/tests/Ecommerce.Ordering.Domain.Tests/Ecommerce.Ordering.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/services/payment-service/src/">
+    <Project Path="services/payment-service/src/Ecommerce.Payment.Api/Ecommerce.Payment.Api.csproj" />
+    <Project Path="services/payment-service/src/Ecommerce.Payment.Application/Ecommerce.Payment.Application.csproj" />
+    <Project Path="services/payment-service/src/Ecommerce.Payment.Domain/Ecommerce.Payment.Domain.csproj" />
+    <Project Path="services/payment-service/src/Ecommerce.Payment.Infrastructure/Ecommerce.Payment.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/payment-service/tests/">
+    <Project Path="services/payment-service/tests/Ecommerce.Payment.Domain.Tests/Ecommerce.Payment.Domain.Tests.csproj" />
   </Folder>
 </Solution>

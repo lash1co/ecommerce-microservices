@@ -23,6 +23,25 @@ namespace Ecommerce.Inventory.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Ecommerce.BuildingBlocks.Abstractions.Inbox.InboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("ProcessedOnUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("InboxMessages", "inventory");
+                });
+
             modelBuilder.Entity("Ecommerce.BuildingBlocks.Abstractions.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")

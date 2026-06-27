@@ -1,0 +1,8 @@
+@host = http://localhost:5295
+@token = replace-with-customer-jwt
+
+GET {{host}}/health
+
+###
+GET {{host}}/api/orders
+Authorization: Bearer {{token}}

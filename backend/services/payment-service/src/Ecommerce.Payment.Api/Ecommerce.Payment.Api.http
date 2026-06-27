@@ -1,0 +1,8 @@
+@host = http://localhost:5305
+@token = replace-with-customer-jwt
+@orderId = replace-with-order-id
+
+GET {{host}}/health
+###
+POST {{host}}/api/payments/{{orderId}}/complete
+Authorization: Bearer {{token}}

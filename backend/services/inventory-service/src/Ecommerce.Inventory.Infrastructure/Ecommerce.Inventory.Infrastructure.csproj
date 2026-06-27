@@ -3,6 +3,7 @@
     <ProjectReference Include="..\Ecommerce.Inventory.Application\Ecommerce.Inventory.Application.csproj" />
     <ProjectReference Include="..\Ecommerce.Inventory.Domain\Ecommerce.Inventory.Domain.csproj" />
     <ProjectReference Include="..\..\..\..\building-blocks\Ecommerce.BuildingBlocks.Messaging\Ecommerce.BuildingBlocks.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\..\contracts\Ecommerce.Ordering.Contracts\Ecommerce.Ordering.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

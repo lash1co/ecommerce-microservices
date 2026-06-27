@@ -1,6 +1,7 @@
 using Ecommerce.Inventory.Application.Abstractions;
 using Ecommerce.Inventory.Application.Common;
 using Ecommerce.Inventory.Contracts.IntegrationEvents;
+using Ecommerce.Inventory.Domain.Common;
 using Ecommerce.Inventory.Domain.Reservations;
 using MediatR;
 
@@ -43,6 +44,14 @@ internal sealed class ReserveStockCommandHandler(IInventoryRepository repository
         if (missingProduct != Guid.Empty)
         {
             throw new NotFoundException($"Inventory item for product {missingProduct} was not found.");
+        }
+
+        var insufficientLine = normalizedLines.FirstOrDefault(line =>
+            itemsByProduct[line.ProductId].QuantityAvailable < line.Quantity);
+        if (insufficientLine is not null)
+        {
+            throw new InventoryDomainException(
+                $"Product {insufficientLine.ProductId} does not have enough available stock.");
         }
 
         var now = DateTimeOffset.UtcNow;

@@ -1,6 +1,7 @@
 using Ecommerce.BuildingBlocks.Messaging;
 using Ecommerce.Inventory.Application.Abstractions;
 using Ecommerce.Inventory.Infrastructure.Outbox;
+using Ecommerce.Inventory.Infrastructure.Messaging;
 using Ecommerce.Inventory.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddRabbitMqMessaging(configuration);
         services.AddScoped<IInventoryRepository, InventoryRepository>();
         services.AddHostedService<OutboxPublisherWorker>();
+        services.AddHostedService<InventoryCommandConsumer>();
         return services;
     }
 }

@@ -1,4 +1,5 @@
 using Ecommerce.BuildingBlocks.Abstractions.Outbox;
+using Ecommerce.BuildingBlocks.Abstractions.Inbox;
 using Ecommerce.Inventory.Domain.Items;
 using Ecommerce.Inventory.Domain.Reservations;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,7 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
     public DbSet<StockReservation> StockReservations => Set<StockReservation>();
     public DbSet<StockReservationLine> StockReservationLines => Set<StockReservationLine>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -56,6 +58,13 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
             entity.Property(message => message.Content).IsRequired();
             entity.Property(message => message.Error).HasMaxLength(1000);
             entity.HasIndex(message => message.ProcessedOnUtc);
+        });
+
+        builder.Entity<InboxMessage>(entity =>
+        {
+            entity.ToTable("InboxMessages");
+            entity.HasKey(message => message.Id);
+            entity.Property(message => message.Type).HasMaxLength(300).IsRequired();
         });
     }
 }

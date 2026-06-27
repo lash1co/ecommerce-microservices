@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/basket-service
+feature/ordering-payment-saga
 ```
 
-This branch implements the authenticated customer basket in Redis.
+This branch implements distributed checkout with Ordering, Payment, Inventory, RabbitMQ, Outbox, Inbox, and Saga orchestration.
 
 ## Repository Layout
 
@@ -33,6 +33,8 @@ backend/
     identity-service/
     catalog-service/
     inventory-service/
+    ordering-service/
+    payment-service/
     notification-service/
 docs/
 docker-compose.yml
@@ -77,6 +79,7 @@ dotnet build backend/Ecommerce.slnx
 - Catalog Service: categories, product lifecycle, image uploads, admin authorization, filtering, sorting, and pagination.
 - Inventory Service: SQL Server stock, idempotent reservations, optimistic concurrency, Outbox events, release, and commit flows.
 - Basket Service: authenticated Redis carts, Catalog price snapshots, distributed update locks, expiration, and resilient HTTP calls.
+- Ordering and Payment: PostgreSQL orders, MySQL simulated payments, Inbox/Outbox delivery, and an event-driven checkout Saga.
 
 See:
 
@@ -85,3 +88,4 @@ See:
 - `docs/catalog-service.md`
 - `docs/inventory-service.md`
 - `docs/basket-service.md`
+- `docs/ordering-payment-saga.md`
