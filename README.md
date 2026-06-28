@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/review-service
+feature/order-notifications
 ```
 
-This branch implements verified-purchase product ratings and comments.
+This branch implements purchase status emails and customer notification history.
 
 ## Repository Layout
 
@@ -82,6 +82,7 @@ dotnet build backend/Ecommerce.slnx
 - Basket Service: authenticated Redis carts, Catalog price snapshots, distributed update locks, expiration, and resilient HTTP calls.
 - Ordering and Payment: PostgreSQL orders, MySQL simulated payments, Inbox/Outbox delivery, and an event-driven checkout Saga.
 - Review Service: delivered-order eligibility, one review per purchased product, public ratings, Inbox, and Outbox.
+- Purchase Notifications: local customer contact projection, paid/cancelled/shipped/delivered emails, Inbox deduplication, and authenticated history.
 
 See:
 
@@ -92,3 +93,4 @@ See:
 - `docs/basket-service.md`
 - `docs/ordering-payment-saga.md`
 - `docs/review-service.md`
+- `docs/order-notifications.md`

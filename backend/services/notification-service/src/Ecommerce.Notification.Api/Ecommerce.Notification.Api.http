@@ -1,11 +1,12 @@
 @Ecommerce.Notification.Api_HostAddress = http://localhost:5212
+@Token = replace-with-customer-jwt
 
 GET {{Ecommerce.Notification.Api_HostAddress}}/health
 Accept: application/json
 
 ###
 
-GET {{Ecommerce.Notification.Api_HostAddress}}/api/notifications/version
-Accept: application/json
+GET {{Ecommerce.Notification.Api_HostAddress}}/api/notifications
+Authorization: Bearer {{Token}}
 
 ###

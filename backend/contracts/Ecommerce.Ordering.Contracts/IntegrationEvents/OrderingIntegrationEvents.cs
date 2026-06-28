@@ -44,6 +44,29 @@ public sealed record StockReleaseRequestedIntegrationEvent(
     public override string EventType => EventName;
 }
 
+public sealed record OrderPaidIntegrationEvent(
+    Guid Id,
+    DateTimeOffset OccurredOnUtc,
+    Guid OrderId,
+    Guid CustomerId,
+    decimal Amount,
+    string Currency) : IntegrationEvent(Id, OccurredOnUtc)
+{
+    public const string EventName = "ordering.order-paid.v1";
+    public override string EventType => EventName;
+}
+
+public sealed record OrderCancelledIntegrationEvent(
+    Guid Id,
+    DateTimeOffset OccurredOnUtc,
+    Guid OrderId,
+    Guid CustomerId,
+    string Reason) : IntegrationEvent(Id, OccurredOnUtc)
+{
+    public const string EventName = "ordering.order-cancelled.v1";
+    public override string EventType => EventName;
+}
+
 public sealed record OrderShippedIntegrationEvent(
     Guid Id,
     DateTimeOffset OccurredOnUtc,

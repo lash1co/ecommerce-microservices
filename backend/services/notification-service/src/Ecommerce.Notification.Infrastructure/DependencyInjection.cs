@@ -1,5 +1,6 @@
 using Ecommerce.BuildingBlocks.Messaging;
 using Ecommerce.Notification.Application.Email;
+using Ecommerce.Notification.Application.Notifications;
 using Ecommerce.Notification.Infrastructure.Email;
 using Ecommerce.Notification.Infrastructure.Messaging;
 using Ecommerce.Notification.Infrastructure.Persistence;
@@ -20,7 +21,9 @@ public static class DependencyInjection
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
         services.AddRabbitMqMessaging(configuration);
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
         services.AddHostedService<UserRegisteredConsumer>();
+        services.AddHostedService<PurchaseNotificationConsumer>();
         services.AddHostedService<EmailDispatcherWorker>();
 
         return services;

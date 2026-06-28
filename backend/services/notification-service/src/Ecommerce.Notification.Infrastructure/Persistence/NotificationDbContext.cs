@@ -7,6 +7,8 @@ public sealed class NotificationDbContext(DbContextOptions<NotificationDbContext
 {
     public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
     public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
+    public DbSet<CustomerContact> CustomerContacts => Set<CustomerContact>();
+    public DbSet<CustomerNotification> CustomerNotifications => Set<CustomerNotification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -27,6 +29,21 @@ public sealed class NotificationDbContext(DbContextOptions<NotificationDbContext
             entity.Property(message => message.HtmlBody).IsRequired();
             entity.Property(message => message.Error).HasMaxLength(1000);
             entity.HasIndex(message => new { message.SentOnUtc, message.NextAttemptOnUtc });
+        });
+
+        builder.Entity<CustomerContact>(entity =>
+        {
+            entity.ToTable("CustomerContacts"); entity.HasKey(contact => contact.CustomerId);
+            entity.Property(contact => contact.Email).HasMaxLength(320).IsRequired();
+        });
+
+        builder.Entity<CustomerNotification>(entity =>
+        {
+            entity.ToTable("CustomerNotifications"); entity.HasKey(notification => notification.Id);
+            entity.Property(notification => notification.Type).HasMaxLength(100).IsRequired();
+            entity.Property(notification => notification.Title).HasMaxLength(200).IsRequired();
+            entity.Property(notification => notification.Message).HasMaxLength(1000).IsRequired();
+            entity.HasIndex(notification => new { notification.CustomerId, notification.CreatedOnUtc });
         });
     }
 }

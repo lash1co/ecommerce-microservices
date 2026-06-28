@@ -59,6 +59,9 @@
     <Project Path="services/notification-service/src/Ecommerce.Notification.Domain/Ecommerce.Notification.Domain.csproj" />
     <Project Path="services/notification-service/src/Ecommerce.Notification.Infrastructure/Ecommerce.Notification.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/services/notification-service/tests/">
+    <Project Path="services/notification-service/tests/Ecommerce.Notification.Domain.Tests/Ecommerce.Notification.Domain.Tests.csproj" />
+  </Folder>
   <Folder Name="/services/ordering-service/src/">
     <Project Path="services/ordering-service/src/Ecommerce.Ordering.Api/Ecommerce.Ordering.Api.csproj" />
     <Project Path="services/ordering-service/src/Ecommerce.Ordering.Application/Ecommerce.Ordering.Application.csproj" />

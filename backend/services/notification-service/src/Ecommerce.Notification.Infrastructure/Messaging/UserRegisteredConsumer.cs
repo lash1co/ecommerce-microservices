@@ -94,8 +94,24 @@ internal sealed class UserRegisteredConsumer(
         await using var scope = scopeFactory.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<NotificationDbContext>();
 
+        var contact = await dbContext.CustomerContacts.SingleOrDefaultAsync(
+            value => value.CustomerId == integrationEvent.UserId,
+            cancellationToken);
+        if (contact is null)
+        {
+            dbContext.CustomerContacts.Add(new CustomerContact(
+                integrationEvent.UserId,
+                integrationEvent.Email,
+                DateTimeOffset.UtcNow));
+        }
+        else
+        {
+            contact.UpdateEmail(integrationEvent.Email, DateTimeOffset.UtcNow);
+        }
+
         if (await dbContext.InboxMessages.AnyAsync(message => message.Id == integrationEvent.Id, cancellationToken))
         {
+            await dbContext.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Ignoring duplicate event {MessageId}.", integrationEvent.Id);
             return;
         }

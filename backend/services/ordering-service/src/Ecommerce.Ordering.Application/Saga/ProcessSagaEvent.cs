@@ -27,14 +27,19 @@ internal sealed class ProcessSagaEventCommandHandler(IOrderRepository repository
                 repository.AddOutbox(OutboxMessageFactory.Create(new PaymentRequestedIntegrationEvent(
                     Guid.NewGuid(), now, order.Id, order.CustomerId, order.Total, order.Currency)));
                 break;
-            case SagaEventKind.StockRejected:
-                order.Cancel(request.Reason ?? "Stock was not available.", now);
+            case SagaEventKind.StockRejected when order.Cancel(request.Reason ?? "Stock was not available.", now):
+                repository.AddOutbox(OutboxMessageFactory.Create(new OrderCancelledIntegrationEvent(
+                    Guid.NewGuid(), now, order.Id, order.CustomerId, order.CancellationReason!)));
                 break;
             case SagaEventKind.PaymentSucceeded when order.MarkPaymentSucceeded(now):
                 repository.AddOutbox(OutboxMessageFactory.Create(new StockCommitRequestedIntegrationEvent(Guid.NewGuid(), now, order.Id)));
+                repository.AddOutbox(OutboxMessageFactory.Create(new OrderPaidIntegrationEvent(
+                    Guid.NewGuid(), now, order.Id, order.CustomerId, order.Total, order.Currency)));
                 break;
             case SagaEventKind.PaymentFailed when order.Cancel(request.Reason ?? "Payment failed.", now):
                 repository.AddOutbox(OutboxMessageFactory.Create(new StockReleaseRequestedIntegrationEvent(Guid.NewGuid(), now, order.Id)));
+                repository.AddOutbox(OutboxMessageFactory.Create(new OrderCancelledIntegrationEvent(
+                    Guid.NewGuid(), now, order.Id, order.CustomerId, order.CancellationReason!)));
                 break;
             case SagaEventKind.StockCommitted when order.MarkShipped(now):
                 repository.AddOutbox(OutboxMessageFactory.Create(new OrderShippedIntegrationEvent(
