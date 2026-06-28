@@ -1,0 +1,10 @@
+@host = http://localhost:5315
+@token = replace-with-customer-jwt
+@productId = replace-with-product-id
+
+GET {{host}}/health
+###
+GET {{host}}/api/reviews/products/{{productId}}?page=1&pageSize=20
+###
+GET {{host}}/api/reviews/me
+Authorization: Bearer {{token}}

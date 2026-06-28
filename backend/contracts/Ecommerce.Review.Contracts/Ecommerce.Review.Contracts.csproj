@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="..\..\building-blocks\Ecommerce.BuildingBlocks.Abstractions\Ecommerce.BuildingBlocks.Abstractions.csproj" /></ItemGroup>
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+</Project>

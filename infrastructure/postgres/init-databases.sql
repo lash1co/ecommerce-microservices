@@ -6,3 +6,6 @@ WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'ecommerce_catalog')\g
 
 SELECT 'CREATE DATABASE ecommerce_ordering'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'ecommerce_ordering')\gexec
+
+SELECT 'CREATE DATABASE ecommerce_reviews'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'ecommerce_reviews')\gexec

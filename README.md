@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/ordering-payment-saga
+feature/review-service
 ```
 
-This branch implements distributed checkout with Ordering, Payment, Inventory, RabbitMQ, Outbox, Inbox, and Saga orchestration.
+This branch implements verified-purchase product ratings and comments.
 
 ## Repository Layout
 
@@ -35,6 +35,7 @@ backend/
     inventory-service/
     ordering-service/
     payment-service/
+    review-service/
     notification-service/
 docs/
 docker-compose.yml
@@ -80,6 +81,7 @@ dotnet build backend/Ecommerce.slnx
 - Inventory Service: SQL Server stock, idempotent reservations, optimistic concurrency, Outbox events, release, and commit flows.
 - Basket Service: authenticated Redis carts, Catalog price snapshots, distributed update locks, expiration, and resilient HTTP calls.
 - Ordering and Payment: PostgreSQL orders, MySQL simulated payments, Inbox/Outbox delivery, and an event-driven checkout Saga.
+- Review Service: delivered-order eligibility, one review per purchased product, public ratings, Inbox, and Outbox.
 
 See:
 
@@ -89,3 +91,4 @@ See:
 - `docs/inventory-service.md`
 - `docs/basket-service.md`
 - `docs/ordering-payment-saga.md`
+- `docs/review-service.md`

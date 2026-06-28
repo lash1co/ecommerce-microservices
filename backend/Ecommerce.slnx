@@ -8,6 +8,7 @@
     <Project Path="contracts/Ecommerce.Inventory.Contracts/Ecommerce.Inventory.Contracts.csproj" />
     <Project Path="contracts/Ecommerce.Ordering.Contracts/Ecommerce.Ordering.Contracts.csproj" />
     <Project Path="contracts/Ecommerce.Payment.Contracts/Ecommerce.Payment.Contracts.csproj" />
+    <Project Path="contracts/Ecommerce.Review.Contracts/Ecommerce.Review.Contracts.csproj" />
   </Folder>
   <Folder Name="/services/" />
   <Folder Name="/services/api-gateway/" />
@@ -75,5 +76,14 @@
   </Folder>
   <Folder Name="/services/payment-service/tests/">
     <Project Path="services/payment-service/tests/Ecommerce.Payment.Domain.Tests/Ecommerce.Payment.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/services/review-service/src/">
+    <Project Path="services/review-service/src/Ecommerce.Review.Api/Ecommerce.Review.Api.csproj" />
+    <Project Path="services/review-service/src/Ecommerce.Review.Application/Ecommerce.Review.Application.csproj" />
+    <Project Path="services/review-service/src/Ecommerce.Review.Domain/Ecommerce.Review.Domain.csproj" />
+    <Project Path="services/review-service/src/Ecommerce.Review.Infrastructure/Ecommerce.Review.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/services/review-service/tests/">
+    <Project Path="services/review-service/tests/Ecommerce.Review.Domain.Tests/Ecommerce.Review.Domain.Tests.csproj" />
   </Folder>
 </Solution>
