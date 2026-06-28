@@ -10,6 +10,8 @@ TestResults/
 node_modules/
 dist/
 coverage/
+.pnpm-store/
+*.tsbuildinfo
 
 # IDE
 .vs/

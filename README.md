@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/api-gateway-routing
+feature/react-web-app
 ```
 
-This branch implements the single frontend entry point with YARP.
+This branch implements the customer storefront and administrative workspace in React 18.
 
 ## Repository Layout
 
@@ -37,6 +37,8 @@ backend/
     payment-service/
     review-service/
     notification-service/
+frontend/
+  web/
 docs/
 docker-compose.yml
 ```
@@ -55,7 +57,7 @@ Exposed tools:
 - MailHog: http://localhost:8025
 - SQL Server: localhost,1433
 - PostgreSQL: localhost,5432
-- MySQL: localhost,3306
+- MySQL: localhost,3307
 - MongoDB: localhost,27017
 - Redis: localhost,6379
 
@@ -73,6 +75,16 @@ Build it with:
 dotnet build backend/Ecommerce.slnx
 ```
 
+## Frontend
+
+```powershell
+cd frontend/web
+pnpm install
+pnpm dev
+```
+
+The web app runs at http://localhost:5173 and uses the API Gateway at http://localhost:5162.
+
 ## Implemented Services
 
 - Identity Service: registration, email confirmation, login, JWT, roles, admin seed, and an Outbox publisher.
@@ -84,6 +96,7 @@ dotnet build backend/Ecommerce.slnx
 - Review Service: delivered-order eligibility, one review per purchased product, public ratings, Inbox, and Outbox.
 - Purchase Notifications: local customer contact projection, paid/cancelled/shipped/delivered emails, Inbox deduplication, and authenticated history.
 - API Gateway: YARP routing, JWT pre-authorization, rate limiting, CORS, correlation IDs, and aggregate readiness checks.
+- React Web App: responsive catalog, authentication, basket, checkout, orders, reviews, notifications, and Admin operations.
 
 See:
 
@@ -96,3 +109,4 @@ See:
 - `docs/review-service.md`
 - `docs/order-notifications.md`
 - `docs/api-gateway.md`
+- `docs/react-web-app.md`
