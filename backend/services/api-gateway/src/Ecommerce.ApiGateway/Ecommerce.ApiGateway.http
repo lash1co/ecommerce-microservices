@@ -1,4 +1,5 @@
 @Ecommerce.ApiGateway_HostAddress = http://localhost:5162
+@Token = replace-with-customer-jwt
 
 GET {{Ecommerce.ApiGateway_HostAddress}}/
 Accept: application/json
@@ -9,3 +10,15 @@ GET {{Ecommerce.ApiGateway_HostAddress}}/health
 Accept: application/json
 
 ###
+
+GET {{Ecommerce.ApiGateway_HostAddress}}/health/ready
+Accept: application/json
+
+###
+
+GET {{Ecommerce.ApiGateway_HostAddress}}/api/catalog/products?page=1&pageSize=20
+
+###
+
+GET {{Ecommerce.ApiGateway_HostAddress}}/api/basket
+Authorization: Bearer {{Token}}

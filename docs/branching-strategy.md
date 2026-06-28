@@ -24,6 +24,8 @@ feature/inventory-service
 feature/basket-service
 feature/ordering-payment-saga
 feature/review-service
+feature/order-notifications
+feature/api-gateway-routing
 feature/react-web-app
 feature/e2e-tests
 ```

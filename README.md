@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/order-notifications
+feature/api-gateway-routing
 ```
 
-This branch implements purchase status emails and customer notification history.
+This branch implements the single frontend entry point with YARP.
 
 ## Repository Layout
 
@@ -83,6 +83,7 @@ dotnet build backend/Ecommerce.slnx
 - Ordering and Payment: PostgreSQL orders, MySQL simulated payments, Inbox/Outbox delivery, and an event-driven checkout Saga.
 - Review Service: delivered-order eligibility, one review per purchased product, public ratings, Inbox, and Outbox.
 - Purchase Notifications: local customer contact projection, paid/cancelled/shipped/delivered emails, Inbox deduplication, and authenticated history.
+- API Gateway: YARP routing, JWT pre-authorization, rate limiting, CORS, correlation IDs, and aggregate readiness checks.
 
 See:
 
@@ -94,3 +95,4 @@ See:
 - `docs/ordering-payment-saga.md`
 - `docs/review-service.md`
 - `docs/order-notifications.md`
+- `docs/api-gateway.md`
