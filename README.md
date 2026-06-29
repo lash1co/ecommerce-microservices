@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/full-stack-compose
+feature/continuous-integration
 ```
 
-This branch packages the complete MVP as a health-aware Docker Compose stack.
+This branch adds layered continuous integration for backend, frontend and the complete Docker stack.
 
 ## Repository Layout
 
@@ -103,6 +103,7 @@ The web app runs at http://localhost:5173 and uses the API Gateway at http://loc
 - React Web App: responsive catalog, authentication, basket, checkout, orders, reviews, notifications, and Admin operations.
 - End-to-End Tests: deterministic Playwright journeys plus an optional API Gateway full-stack smoke profile.
 - Full-Stack Compose: container images, internal service discovery, health-aware startup and persistent local volumes.
+- Continuous Integration: .NET, Vitest, Playwright and real Docker stack validation with failure artifacts.
 
 See:
 
@@ -118,3 +119,4 @@ See:
 - `docs/react-web-app.md`
 - `docs/end-to-end-testing.md`
 - `docs/full-stack-compose.md`
+- `docs/continuous-integration.md`
