@@ -174,7 +174,7 @@ services:
     ports:
       - "5265:8080"
     volumes:
-      - catalog-images:/app/storage/catalog-images
+      - ./backend/services/catalog-service/src/Ecommerce.Catalog.Api/storage/catalog-images:/app/storage/catalog-images
     depends_on:
       postgres:
         condition: service_healthy
@@ -366,4 +366,3 @@ volumes:
   mongodb-data:
   redis-data:
   rabbitmq-data:
-  catalog-images:

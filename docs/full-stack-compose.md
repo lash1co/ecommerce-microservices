@@ -38,7 +38,7 @@ web -> gateway -> identity, catalog, basket, inventory,
 
 Database migrations execute during each owning service startup. Compose waits for database and broker health before starting dependent services. The Gateway starts only after every downstream API reports healthy, and the web container starts after the Gateway.
 
-Catalog images are persisted in the `catalog-images` volume. Database, Redis and RabbitMQ data also use named volumes.
+Catalog images use a bind mount at `backend/services/catalog-service/src/Ecommerce.Catalog.Api/storage/catalog-images`. This intentionally shares uploaded files between direct `dotnet run` development and Docker Compose. The directory is ignored by Git. Database, Redis and RabbitMQ data use named volumes.
 
 ## Operations
 
@@ -62,7 +62,7 @@ Stop containers while preserving data:
 docker compose down
 ```
 
-`docker compose down --volumes` also deletes databases, queues and uploaded catalog images. Use it only when a full local reset is intended.
+`docker compose down --volumes` deletes databases and queues. Uploaded catalog images remain in the bind-mounted development directory and can be removed separately when a full local reset is intended.
 
 ## Optional MongoDB
 
