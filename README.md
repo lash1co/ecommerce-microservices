@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/playwright-e2e
+feature/full-stack-compose
 ```
 
-This branch adds Playwright end-to-end coverage for the customer storefront and administrative workspace.
+This branch packages the complete MVP as a health-aware Docker Compose stack.
 
 ## Repository Layout
 
@@ -43,13 +43,16 @@ docs/
 docker-compose.yml
 ```
 
-## Local Infrastructure
+## Complete Local Stack
 
-Start the local infrastructure with:
+Create local development variables and start every component with:
 
 ```powershell
-docker compose up -d
+Copy-Item .env.example .env
+docker compose up --build -d
 ```
+
+The storefront runs at http://localhost:5173 and the API Gateway at http://localhost:5162. Check coordinated readiness at http://localhost:5162/health/ready.
 
 Exposed tools:
 
@@ -58,8 +61,9 @@ Exposed tools:
 - SQL Server: localhost,1433
 - PostgreSQL: localhost,5432
 - MySQL: localhost,3307
-- MongoDB: localhost,27017
 - Redis: localhost,6379
+
+MongoDB is optional because the simplified MVP has no Shipping Service. Start it with the `optional` Compose profile when needed.
 
 ## Backend
 
@@ -98,6 +102,7 @@ The web app runs at http://localhost:5173 and uses the API Gateway at http://loc
 - API Gateway: YARP routing, JWT pre-authorization, rate limiting, CORS, correlation IDs, and aggregate readiness checks.
 - React Web App: responsive catalog, authentication, basket, checkout, orders, reviews, notifications, and Admin operations.
 - End-to-End Tests: deterministic Playwright journeys plus an optional API Gateway full-stack smoke profile.
+- Full-Stack Compose: container images, internal service discovery, health-aware startup and persistent local volumes.
 
 See:
 
@@ -112,3 +117,4 @@ See:
 - `docs/api-gateway.md`
 - `docs/react-web-app.md`
 - `docs/end-to-end-testing.md`
+- `docs/full-stack-compose.md`

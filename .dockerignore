@@ -1,0 +1,14 @@
+.git
+.agents
+.codex
+.pnpm-store
+.runtime
+**/bin
+**/obj
+**/TestResults
+**/node_modules
+**/dist
+**/coverage
+**/playwright-report
+**/test-results
+package-lock.json

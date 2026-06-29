@@ -1,28 +1,55 @@
 name: ecommerce
 
+x-api-environment: &api-environment
+  ASPNETCORE_ENVIRONMENT: Development
+  ASPNETCORE_URLS: http://+:8080
+  Jwt__Issuer: ecommerce.identity
+  Jwt__Audience: ecommerce.web
+  Jwt__Secret: ${JWT_SECRET:-development-only-super-secret-key-for-ecommerce-identity-service}
+
+x-messaging-environment: &messaging-environment
+  RabbitMq__HostName: rabbitmq
+  RabbitMq__Port: 5672
+  RabbitMq__UserName: ${RABBITMQ_USER:-ecommerce}
+  RabbitMq__Password: ${RABBITMQ_PASSWORD:-ecommerce}
+  RabbitMq__VirtualHost: /
+  RabbitMq__ExchangeName: ecommerce.events
+
+x-api-service: &api-service
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+    interval: 10s
+    timeout: 5s
+    retries: 12
+    start_period: 20s
+
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: ecommerce-sqlserver
+    restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "Your_strong_password123!"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Your_strong_password123!}
     ports:
       - "1433:1433"
     volumes:
       - sqlserver-data:/var/opt/mssql
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Your_strong_password123! -C -Q 'SELECT 1' || exit 1"]
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 15
+      start_period: 20s
 
   postgres:
     image: postgres:17-alpine
     container_name: ecommerce-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ecommerce
-      POSTGRES_PASSWORD: ecommerce
+      POSTGRES_USER: ${POSTGRES_USER:-ecommerce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ecommerce}
       POSTGRES_DB: postgres
     ports:
       - "5432:5432"
@@ -30,43 +57,35 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ./infrastructure/postgres/init-databases.sql:/docker-entrypoint-initdb.d/10-init-databases.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ecommerce -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d postgres"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 12
 
   mysql:
     image: mysql:9
     container_name: ecommerce-mysql
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ecommerce
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ecommerce}
       MYSQL_DATABASE: ecommerce
-      MYSQL_USER: ecommerce
-      MYSQL_PASSWORD: ecommerce
+      MYSQL_USER: ${MYSQL_USER:-ecommerce}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecommerce}
     ports:
       - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uecommerce", "-pecommerce"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
-      retries: 10
-
-  mongodb:
-    image: mongo:8
-    container_name: ecommerce-mongodb
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ecommerce
-      MONGO_INITDB_ROOT_PASSWORD: ecommerce
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb-data:/data/db
+      retries: 15
+      start_period: 20s
 
   redis:
     image: redis:8-alpine
     container_name: ecommerce-redis
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
@@ -80,26 +99,265 @@ services:
   rabbitmq:
     image: rabbitmq:4-management
     container_name: ecommerce-rabbitmq
+    restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: ecommerce
-      RABBITMQ_DEFAULT_PASS: ecommerce
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-ecommerce}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-ecommerce}
     ports:
       - "5672:5672"
       - "15672:15672"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 12
 
   mailhog:
     image: mailhog/mailhog:v1.0.1
     container_name: ecommerce-mailhog
+    restart: unless-stopped
     ports:
       - "1025:1025"
       - "8025:8025"
+
+  mongodb:
+    image: mongo:8
+    container_name: ecommerce-mongodb
+    profiles: ["optional"]
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ecommerce
+      MONGO_INITDB_ROOT_PASSWORD: ecommerce
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+
+  identity:
+    <<: *api-service
+    container_name: ecommerce-identity
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/identity-service/src/Ecommerce.Identity.Api/Ecommerce.Identity.Api.csproj
+    command: ["Ecommerce.Identity.Api.dll"]
+    environment:
+      <<: [*api-environment, *messaging-environment]
+      ConnectionStrings__IdentityDatabase: Server=sqlserver,1433;Database=Ecommerce.Identity;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Your_strong_password123!};Encrypt=False;TrustServerCertificate=True
+      AdminUser__Email: ${ADMIN_EMAIL:-admin@ecommerce.local}
+      AdminUser__Password: ${ADMIN_PASSWORD:-Admin12345!}
+      AdminUser__FullName: Ecommerce Admin
+    ports:
+      - "5052:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  catalog:
+    <<: *api-service
+    container_name: ecommerce-catalog
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/catalog-service/src/Ecommerce.Catalog.Api/Ecommerce.Catalog.Api.csproj
+    command: ["Ecommerce.Catalog.Api.dll"]
+    environment:
+      <<: *api-environment
+      ConnectionStrings__CatalogDatabase: Host=postgres;Port=5432;Database=ecommerce_catalog;Username=${POSTGRES_USER:-ecommerce};Password=${POSTGRES_PASSWORD:-ecommerce}
+      ImageStorage__RootPath: /app/storage/catalog-images
+    ports:
+      - "5265:8080"
+    volumes:
+      - catalog-images:/app/storage/catalog-images
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  inventory:
+    <<: *api-service
+    container_name: ecommerce-inventory
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/inventory-service/src/Ecommerce.Inventory.Api/Ecommerce.Inventory.Api.csproj
+    command: ["Ecommerce.Inventory.Api.dll"]
+    environment:
+      <<: [*api-environment, *messaging-environment]
+      ConnectionStrings__InventoryDatabase: Server=sqlserver,1433;Database=Ecommerce.Inventory;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Your_strong_password123!};Encrypt=False;TrustServerCertificate=True
+    ports:
+      - "5275:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  basket:
+    <<: *api-service
+    container_name: ecommerce-basket
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/basket-service/src/Ecommerce.Basket.Api/Ecommerce.Basket.Api.csproj
+    command: ["Ecommerce.Basket.Api.dll"]
+    environment:
+      <<: *api-environment
+      Redis__ConnectionString: redis:6379
+      Catalog__BaseUrl: http://catalog:8080
+    ports:
+      - "5285:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+
+  ordering:
+    <<: *api-service
+    container_name: ecommerce-ordering
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/ordering-service/src/Ecommerce.Ordering.Api/Ecommerce.Ordering.Api.csproj
+    command: ["Ecommerce.Ordering.Api.dll"]
+    environment:
+      <<: [*api-environment, *messaging-environment]
+      ConnectionStrings__OrderingDatabase: Host=postgres;Port=5432;Database=ecommerce_ordering;Username=${POSTGRES_USER:-ecommerce};Password=${POSTGRES_PASSWORD:-ecommerce}
+      Catalog__BaseUrl: http://catalog:8080
+    ports:
+      - "5295:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+
+  payment:
+    <<: *api-service
+    container_name: ecommerce-payment
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/payment-service/src/Ecommerce.Payment.Api/Ecommerce.Payment.Api.csproj
+    command: ["Ecommerce.Payment.Api.dll"]
+    environment:
+      <<: [*api-environment, *messaging-environment]
+      ConnectionStrings__PaymentDatabase: server=mysql;port=3306;database=ecommerce;user=${MYSQL_USER:-ecommerce};password=${MYSQL_PASSWORD:-ecommerce};SslMode=Disabled
+    ports:
+      - "5305:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  reviews:
+    <<: *api-service
+    container_name: ecommerce-reviews
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/review-service/src/Ecommerce.Review.Api/Ecommerce.Review.Api.csproj
+    command: ["Ecommerce.Review.Api.dll"]
+    environment:
+      <<: [*api-environment, *messaging-environment]
+      ConnectionStrings__ReviewDatabase: Host=postgres;Port=5432;Database=ecommerce_reviews;Username=${POSTGRES_USER:-ecommerce};Password=${POSTGRES_PASSWORD:-ecommerce}
+    ports:
+      - "5315:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notifications:
+    <<: *api-service
+    container_name: ecommerce-notifications
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/notification-service/src/Ecommerce.Notification.Api/Ecommerce.Notification.Api.csproj
+    command: ["Ecommerce.Notification.Api.dll"]
+    environment:
+      <<: [*api-environment, *messaging-environment]
+      ConnectionStrings__NotificationDatabase: Host=postgres;Port=5432;Database=ecommerce_notifications;Username=${POSTGRES_USER:-ecommerce};Password=${POSTGRES_PASSWORD:-ecommerce}
+      Smtp__Host: mailhog
+      Smtp__Port: 1025
+    ports:
+      - "5212:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+
+  gateway:
+    <<: *api-service
+    container_name: ecommerce-gateway
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        PROJECT: backend/services/api-gateway/src/Ecommerce.ApiGateway/Ecommerce.ApiGateway.csproj
+    command: ["Ecommerce.ApiGateway.dll"]
+    environment:
+      <<: *api-environment
+      ServiceHealth__Endpoints__identity: http://identity:8080/health
+      ServiceHealth__Endpoints__catalog: http://catalog:8080/health
+      ServiceHealth__Endpoints__basket: http://basket:8080/health
+      ServiceHealth__Endpoints__inventory: http://inventory:8080/health
+      ServiceHealth__Endpoints__ordering: http://ordering:8080/health
+      ServiceHealth__Endpoints__payment: http://payment:8080/health
+      ServiceHealth__Endpoints__reviews: http://reviews:8080/health
+      ServiceHealth__Endpoints__notifications: http://notifications:8080/health
+      ReverseProxy__Clusters__identity__Destinations__primary__Address: http://identity:8080
+      ReverseProxy__Clusters__catalog__Destinations__primary__Address: http://catalog:8080
+      ReverseProxy__Clusters__basket__Destinations__primary__Address: http://basket:8080
+      ReverseProxy__Clusters__inventory__Destinations__primary__Address: http://inventory:8080
+      ReverseProxy__Clusters__ordering__Destinations__primary__Address: http://ordering:8080
+      ReverseProxy__Clusters__payment__Destinations__primary__Address: http://payment:8080
+      ReverseProxy__Clusters__reviews__Destinations__primary__Address: http://reviews:8080
+      ReverseProxy__Clusters__notifications__Destinations__primary__Address: http://notifications:8080
+    ports:
+      - "5162:8080"
+    depends_on:
+      identity: { condition: service_healthy }
+      catalog: { condition: service_healthy }
+      basket: { condition: service_healthy }
+      inventory: { condition: service_healthy }
+      ordering: { condition: service_healthy }
+      payment: { condition: service_healthy }
+      reviews: { condition: service_healthy }
+      notifications: { condition: service_healthy }
+
+  web:
+    container_name: ecommerce-web
+    build:
+      context: ./frontend/web
+      args:
+        VITE_API_URL: http://localhost:5162
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
 
 volumes:
   sqlserver-data:
@@ -108,3 +366,4 @@ volumes:
   mongodb-data:
   redis-data:
   rabbitmq-data:
+  catalog-images:
