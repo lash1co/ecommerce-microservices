@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/react-web-app
+feature/playwright-e2e
 ```
 
-This branch implements the customer storefront and administrative workspace in React 18.
+This branch adds Playwright end-to-end coverage for the customer storefront and administrative workspace.
 
 ## Repository Layout
 
@@ -97,6 +97,7 @@ The web app runs at http://localhost:5173 and uses the API Gateway at http://loc
 - Purchase Notifications: local customer contact projection, paid/cancelled/shipped/delivered emails, Inbox deduplication, and authenticated history.
 - API Gateway: YARP routing, JWT pre-authorization, rate limiting, CORS, correlation IDs, and aggregate readiness checks.
 - React Web App: responsive catalog, authentication, basket, checkout, orders, reviews, notifications, and Admin operations.
+- End-to-End Tests: deterministic Playwright journeys plus an optional API Gateway full-stack smoke profile.
 
 See:
 
@@ -110,3 +111,4 @@ See:
 - `docs/order-notifications.md`
 - `docs/api-gateway.md`
 - `docs/react-web-app.md`
+- `docs/end-to-end-testing.md`

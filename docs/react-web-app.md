@@ -32,4 +32,8 @@ Run unit tests and the production build with:
 ```powershell
 pnpm test
 pnpm build
+pnpm test:e2e:install
+pnpm test:e2e
 ```
+
+See `docs/end-to-end-testing.md` for the deterministic browser suite and the optional full-stack smoke profile.

@@ -1,0 +1,39 @@
+# End-to-End Testing
+
+The React application uses Playwright with Chromium. The default suite is deterministic: it runs the real browser and frontend while intercepting calls at the API Gateway boundary with typed business fixtures.
+
+## Install the browser
+
+```powershell
+cd frontend/web
+pnpm test:e2e:install
+```
+
+## Fast suite
+
+```powershell
+pnpm test:e2e
+```
+
+Playwright starts Vite through its JavaScript API on `http://127.0.0.1:4173` and closes it after the run. Tests cover:
+
+- Catalog rendering and product search.
+- Anonymous purchase redirect.
+- Mobile navigation.
+- Login return path, basket quantity and order creation.
+- Customer and Admin route authorization.
+
+API fixtures live in `frontend/web/e2e/support/mock-api.ts`. Unknown API calls return `404` so new frontend dependencies cannot silently pass.
+
+## Full-stack smoke test
+
+Start the infrastructure, Catalog Service and API Gateway, then run:
+
+```powershell
+$env:E2E_REAL_API='true'
+pnpm test:e2e --grep '@stack'
+```
+
+This profile does not intercept HTTP. It verifies that the browser can load products through the API Gateway. The Gateway explicitly allows the dedicated Playwright development origin.
+
+Failure artifacts are written to `test-results`; the HTML report is written to `playwright-report`. Both directories are ignored by Git.
