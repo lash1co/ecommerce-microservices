@@ -27,6 +27,15 @@ Open:
 
 The development Admin credentials come from `.env`. Their defaults are `admin@ecommerce.local` and `Admin12345!`.
 
+Load the idempotent demonstration catalog after the stack starts:
+
+```powershell
+docker compose --profile demo build demo-seed
+docker compose --profile demo run --rm demo-seed
+```
+
+This creates two categories and three published products with catalog photography and SQL Server inventory. Running it again repairs missing demo images or stock without duplicating products.
+
 ## Architecture inside Compose
 
 Every ASP.NET process listens on port `8080` inside its container. Compose DNS names replace host-only `localhost` addresses:

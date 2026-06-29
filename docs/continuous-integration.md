@@ -25,10 +25,11 @@ This job starts only after backend and frontend jobs pass. It limits parallel Co
 1. Validates the Compose model.
 2. Builds all application images.
 3. Starts the stack and waits for healthchecks.
-4. Checks Gateway readiness and the seeded Admin login.
-5. Runs the Playwright `@stack` scenario without API mocks.
-6. Uploads container state and logs even after a failure.
-7. Removes containers and volumes unconditionally.
+4. Loads the idempotent demonstration catalog.
+5. Checks Gateway readiness and the seeded Admin login.
+6. Runs the Playwright `@stack` scenarios without API mocks, including the distributed purchase flow.
+7. Uploads container state and logs even after a failure.
+8. Removes containers and volumes unconditionally.
 
 ## Local equivalents
 

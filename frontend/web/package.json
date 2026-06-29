@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:install": "playwright install chromium",
+    "seed:demo": "node scripts/seed-demo-data.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

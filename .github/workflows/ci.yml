@@ -139,10 +139,13 @@ jobs:
         run: docker compose config --quiet
 
       - name: Build container images
-        run: docker compose build
+        run: docker compose --profile demo build
 
       - name: Start healthy stack
         run: docker compose up --detach --wait --wait-timeout 300
+
+      - name: Load demonstration catalog
+        run: docker compose --profile demo run --rm demo-seed
 
       - name: Verify Gateway readiness and Admin seed
         run: |
@@ -154,7 +157,7 @@ jobs:
             --data '{"email":"admin@ecommerce.local","password":"Admin12345!"}' \
             http://localhost:5162/api/auth/login
 
-      - name: Run real API Gateway browser smoke
+      - name: Run real distributed purchase flow
         working-directory: frontend/web
         run: pnpm test:e2e --grep '@stack'
 

@@ -6,6 +6,7 @@ public sealed record ReviewCreatedIntegrationEvent(
     Guid Id,
     DateTimeOffset OccurredOnUtc,
     Guid ReviewId,
+    Guid OrderId,
     Guid ProductId,
     Guid CustomerId,
     int Rating) : IntegrationEvent(Id, OccurredOnUtc)

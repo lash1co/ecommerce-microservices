@@ -16,10 +16,10 @@ The goal of this repository is to demonstrate practical microservice patterns in
 ## Current Branch
 
 ```txt
-feature/continuous-integration
+feature/demo-data-purchase-flow
 ```
 
-This branch adds layered continuous integration for backend, frontend and the complete Docker stack.
+This branch adds reproducible demonstration data and a real distributed purchase acceptance flow.
 
 ## Repository Layout
 
@@ -50,6 +50,8 @@ Create local development variables and start every component with:
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build -d
+docker compose --profile demo build demo-seed
+docker compose --profile demo run --rm demo-seed
 ```
 
 The storefront runs at http://localhost:5173 and the API Gateway at http://localhost:5162. Check coordinated readiness at http://localhost:5162/health/ready.
@@ -104,6 +106,7 @@ The web app runs at http://localhost:5173 and uses the API Gateway at http://loc
 - End-to-End Tests: deterministic Playwright journeys plus an optional API Gateway full-stack smoke profile.
 - Full-Stack Compose: container images, internal service discovery, health-aware startup and persistent local volumes.
 - Continuous Integration: .NET, Vitest, Playwright and real Docker stack validation with failure artifacts.
+- Demo Acceptance Flow: generated product photography and a browser journey from registration through review notification.
 
 See:
 
@@ -120,3 +123,4 @@ See:
 - `docs/end-to-end-testing.md`
 - `docs/full-stack-compose.md`
 - `docs/continuous-integration.md`
+- `docs/demo-data-purchase-flow.md`

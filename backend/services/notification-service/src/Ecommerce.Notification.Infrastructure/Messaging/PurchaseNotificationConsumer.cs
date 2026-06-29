@@ -5,6 +5,7 @@ using Ecommerce.BuildingBlocks.Messaging;
 using Ecommerce.Notification.Domain.Notifications;
 using Ecommerce.Notification.Infrastructure.Persistence;
 using Ecommerce.Ordering.Contracts.IntegrationEvents;
+using Ecommerce.Review.Contracts.IntegrationEvents;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -21,7 +22,7 @@ internal sealed class PurchaseNotificationConsumer(RabbitMqConnection connection
     private const string DeadLetterExchange = "ecommerce.events.dlx";
     private const string DeadLetterQueue = "notification.purchase-status.dlq";
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private static readonly string[] EventNames = [OrderPaidIntegrationEvent.EventName, OrderCancelledIntegrationEvent.EventName, OrderShippedIntegrationEvent.EventName, OrderDeliveredIntegrationEvent.EventName];
+    private static readonly string[] EventNames = [OrderPaidIntegrationEvent.EventName, OrderCancelledIntegrationEvent.EventName, OrderShippedIntegrationEvent.EventName, OrderDeliveredIntegrationEvent.EventName, ReviewCreatedIntegrationEvent.EventName];
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -64,6 +65,7 @@ internal sealed class PurchaseNotificationConsumer(RabbitMqConnection connection
         OrderCancelledIntegrationEvent.EventName => Cancelled(JsonSerializer.Deserialize<OrderCancelledIntegrationEvent>(body, JsonOptions) ?? throw new JsonException()),
         OrderShippedIntegrationEvent.EventName => Shipped(JsonSerializer.Deserialize<OrderShippedIntegrationEvent>(body, JsonOptions) ?? throw new JsonException()),
         OrderDeliveredIntegrationEvent.EventName => Delivered(JsonSerializer.Deserialize<OrderDeliveredIntegrationEvent>(body, JsonOptions) ?? throw new JsonException()),
+        ReviewCreatedIntegrationEvent.EventName => Reviewed(JsonSerializer.Deserialize<ReviewCreatedIntegrationEvent>(body, JsonOptions) ?? throw new JsonException()),
         _ => throw new JsonException($"Unsupported purchase event {type}.")
     };
     private static PurchaseData Paid(OrderPaidIntegrationEvent value)
@@ -74,5 +76,6 @@ internal sealed class PurchaseNotificationConsumer(RabbitMqConnection connection
     private static PurchaseData Cancelled(OrderCancelledIntegrationEvent value) => new(value.Id, value.EventType, value.OrderId, value.CustomerId, "Orden cancelada", value.Reason, $"<h1>Orden cancelada</h1><p>Orden: {value.OrderId}</p><p>{WebUtility.HtmlEncode(value.Reason)}</p>");
     private static PurchaseData Shipped(OrderShippedIntegrationEvent value) => new(value.Id, value.EventType, value.OrderId, value.CustomerId, "Tu pedido fue enviado", "Tu pedido ya está en camino.", $"<h1>Pedido enviado</h1><p>La orden {value.OrderId} ya está en camino.</p>");
     private static PurchaseData Delivered(OrderDeliveredIntegrationEvent value) => new(value.Id, value.EventType, value.OrderId, value.CustomerId, "Entrega confirmada", "Confirmamos la entrega. Ya puedes calificar tus productos.", $"<h1>Entrega confirmada</h1><p>La orden {value.OrderId} fue entregada. Ya puedes calificar tus productos.</p>");
+    private static PurchaseData Reviewed(ReviewCreatedIntegrationEvent value) => new(value.Id, value.EventType, value.OrderId, value.CustomerId, "Gracias por tu reseña", $"Registramos tu calificación de {value.Rating} estrellas.", $"<h1>Gracias por tu reseña</h1><p>Registramos tu calificación de {value.Rating} estrellas para el producto {value.ProductId}.</p>");
     private sealed record PurchaseData(Guid Id, string Type, Guid OrderId, Guid CustomerId, string Title, string Message, string HtmlBody);
 }

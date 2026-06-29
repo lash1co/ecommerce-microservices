@@ -6,6 +6,7 @@
     <ProjectReference Include="..\..\..\..\building-blocks\Ecommerce.BuildingBlocks.Messaging\Ecommerce.BuildingBlocks.Messaging.csproj" />
     <ProjectReference Include="..\..\..\..\contracts\Ecommerce.Identity.Contracts\Ecommerce.Identity.Contracts.csproj" />
     <ProjectReference Include="..\..\..\..\contracts\Ecommerce.Ordering.Contracts\Ecommerce.Ordering.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\..\contracts\Ecommerce.Review.Contracts\Ecommerce.Review.Contracts.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

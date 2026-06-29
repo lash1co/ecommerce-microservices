@@ -23,7 +23,7 @@ internal sealed class CreateReviewCommandHandler(IReviewRepository repository) :
         var review = new ProductReview(Guid.NewGuid(), request.OrderId, request.ProductId, request.CustomerId, request.Rating, request.Comment, now);
         eligibility.Use(review.Id);
         await repository.AddReviewAsync(review, cancellationToken);
-        var integrationEvent = new ReviewCreatedIntegrationEvent(Guid.NewGuid(), now, review.Id, review.ProductId, review.CustomerId, review.Rating);
+        var integrationEvent = new ReviewCreatedIntegrationEvent(Guid.NewGuid(), now, review.Id, review.OrderId, review.ProductId, review.CustomerId, review.Rating);
         repository.AddOutbox(OutboxMessage.FromEvent(integrationEvent, JsonSerializer.Serialize(integrationEvent, new JsonSerializerOptions(JsonSerializerDefaults.Web))));
         await repository.SaveChangesAsync(cancellationToken);
         return Map(review);

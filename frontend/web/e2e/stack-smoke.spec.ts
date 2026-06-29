@@ -19,7 +19,7 @@ test('carga el catalogo a traves del API Gateway @stack', async ({ page }) => {
     const images = page.locator(`.product-card img[src="${imageUrl}"]`)
     expect(await images.count()).toBeGreaterThan(0)
     const image = images.first()
-    await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(100)
   }
   await expect(page.getByRole('alert')).toHaveCount(0)
 })

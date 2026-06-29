@@ -65,7 +65,14 @@ function ReviewEditor({ order, item, existing }: { order: Order; item: OrderItem
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const client = useQueryClient()
-  const create = useMutation({ mutationFn: () => api.createReview({ orderId: order.id, productId: item.productId, rating, comment }), onSuccess: () => { client.invalidateQueries({ queryKey: ['my-reviews'] }); client.invalidateQueries({ queryKey: ['reviews', item.productId] }); setComment('') } })
+  const create = useMutation({
+    mutationFn: () => api.createReview({ orderId: order.id, productId: item.productId, rating, comment }),
+    retry: (failureCount, error) => error instanceof ApiError
+      && error.message.includes('only be reviewed after its order is delivered')
+      && failureCount < 10,
+    retryDelay: (attempt) => Math.min(1000 * (attempt + 1), 3000),
+    onSuccess: () => { client.invalidateQueries({ queryKey: ['my-reviews'] }); client.invalidateQueries({ queryKey: ['reviews', item.productId] }); setComment('') },
+  })
   if (existing) return <div className="review-complete"><CheckCircle2 size={18} /><span><strong>{item.title}</strong><small>Calificaste con {existing.rating} estrellas.</small></span></div>
   return <div className="review-editor"><strong>{item.title}</strong><div className="rating-input" aria-label="Seleccionar calificacion">{[1, 2, 3, 4, 5].map((value) => <button key={value} onClick={() => setRating(value)} aria-label={`${value} estrellas`}><Star size={20} fill={value <= rating ? 'currentColor' : 'none'} /></button>)}</div><textarea value={comment} onChange={(event) => setComment(event.target.value)} maxLength={1000} placeholder="¿Como fue tu experiencia?" /><button className="button secondary compact" onClick={() => create.mutate()} disabled={comment.trim().length === 0 || create.isPending}>Publicar opinion</button>{create.error && <ErrorMessage error={create.error} />}</div>
 }

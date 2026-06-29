@@ -350,11 +350,25 @@ services:
     container_name: ecommerce-web
     build:
       context: ./frontend/web
+      target: runtime
       args:
         VITE_API_URL: http://localhost:5162
     restart: unless-stopped
     ports:
       - "5173:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+  demo-seed:
+    profiles: ["demo"]
+    build:
+      context: ./frontend/web
+      target: seed
+    environment:
+      API_URL: http://gateway:8080
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ecommerce.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin12345!}
     depends_on:
       gateway:
         condition: service_healthy

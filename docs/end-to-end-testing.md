@@ -34,6 +34,6 @@ $env:E2E_REAL_API='true'
 pnpm test:e2e --grep '@stack'
 ```
 
-This profile does not intercept HTTP. It verifies that the browser can load products through the API Gateway. The Gateway explicitly allows the dedicated Playwright development origin.
+This profile does not intercept HTTP. After loading the demo catalog, it verifies product images through the Gateway and completes registration, MailHog confirmation, login, basket, stock reservation, simulated payment, shipment, delivery and review creation.
 
 Failure artifacts are written to `test-results`; the HTML report is written to `playwright-report`. Both directories are ignored by Git.
