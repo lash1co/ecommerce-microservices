@@ -36,4 +36,13 @@ pnpm test:e2e --grep '@stack'
 
 This profile does not intercept HTTP. After loading the demo catalog, it verifies product images through the Gateway and completes registration, MailHog confirmation, login, basket, stock reservation, simulated payment, shipment, delivery and review creation.
 
+Saga compensations run separately so inventory mutations cannot race with the successful purchase:
+
+```powershell
+$env:E2E_REAL_API='true'
+pnpm test:e2e --grep '@compensation'
+```
+
+They verify cancellation without a reservation when stock is insufficient, plus stock release after a rejected payment. GitHub Actions executes the successful flow first and the compensation suite second.
+
 Failure artifacts are written to `test-results`; the HTML report is written to `playwright-report`. Both directories are ignored by Git.
