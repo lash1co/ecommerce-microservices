@@ -45,4 +45,13 @@ pnpm test:e2e --grep '@compensation'
 
 They verify cancellation without a reservation when stock is insufficient, plus stock release after a rejected payment. GitHub Actions executes the successful flow first and the compensation suite second.
 
+Messaging reliability has its own real-stack scenario:
+
+```powershell
+$env:E2E_REAL_API='true'
+pnpm test:e2e --grep '@messaging'
+```
+
+It registers a customer through Identity's Outbox, waits for the confirmation delivered through RabbitMQ, and then publishes the same cancellation event twice through RabbitMQ Management. A single notification and email prove that the consumer Inbox makes processing idempotent.
+
 Failure artifacts are written to `test-results`; the HTML report is written to `playwright-report`. Both directories are ignored by Git.

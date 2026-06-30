@@ -159,11 +159,15 @@ jobs:
 
       - name: Run real stack smoke and distributed purchase flow
         working-directory: frontend/web
-        run: pnpm test:e2e --grep '@stack' --grep-invert '@compensation'
+        run: pnpm test:e2e --grep '@happy'
 
       - name: Verify Saga compensations
         working-directory: frontend/web
         run: pnpm test:e2e --grep '@compensation'
+
+      - name: Verify Outbox, RabbitMQ and Inbox integration
+        working-directory: frontend/web
+        run: pnpm test:e2e --grep '@messaging'
 
       - name: Capture Compose diagnostics
         if: always()

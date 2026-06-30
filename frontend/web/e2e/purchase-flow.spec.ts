@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
-test('completa una compra distribuida desde registro hasta resena @stack @purchase', async ({ page, request }) => {
+test('completa una compra distribuida desde registro hasta resena @stack @purchase @happy', async ({ page, request }) => {
   test.skip(process.env.E2E_REAL_API !== 'true', 'Requiere el stack real y los datos demo.')
   test.setTimeout(120_000)
 
