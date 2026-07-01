@@ -2,6 +2,7 @@
   <Folder Name="/building-blocks/">
     <Project Path="building-blocks/Ecommerce.BuildingBlocks.Abstractions/Ecommerce.BuildingBlocks.Abstractions.csproj" />
     <Project Path="building-blocks/Ecommerce.BuildingBlocks.Messaging/Ecommerce.BuildingBlocks.Messaging.csproj" />
+    <Project Path="building-blocks/Ecommerce.BuildingBlocks.Observability/Ecommerce.BuildingBlocks.Observability.csproj" />
   </Folder>
   <Folder Name="/contracts/">
     <Project Path="contracts/Ecommerce.Identity.Contracts/Ecommerce.Identity.Contracts.csproj" />

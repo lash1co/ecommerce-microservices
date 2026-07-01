@@ -6,6 +6,7 @@ using Ecommerce.Identity.Application.Authentication.Queries;
 using Ecommerce.Identity.Infrastructure.Authentication;
 using Ecommerce.Identity.Infrastructure;
 using Ecommerce.Identity.Infrastructure.Persistence;
+using Ecommerce.BuildingBlocks.Observability;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -19,6 +20,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+builder.AddEcommerceObservability();
 
 builder.Services.AddIdentityApplication();
 builder.Services.AddIdentityInfrastructure(builder.Configuration);

@@ -3,6 +3,7 @@ using Ecommerce.Notification.Api;
 using Ecommerce.Notification.Application;
 using Ecommerce.Notification.Infrastructure;
 using Ecommerce.Notification.Infrastructure.Persistence;
+using Ecommerce.BuildingBlocks.Observability;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -10,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+builder.AddEcommerceObservability();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NotificationExceptionHandler>();

@@ -4,6 +4,7 @@ using Ecommerce.Inventory.Api;
 using Ecommerce.Inventory.Application;
 using Ecommerce.Inventory.Infrastructure;
 using Ecommerce.Inventory.Infrastructure.Persistence;
+using Ecommerce.BuildingBlocks.Observability;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
@@ -16,6 +17,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+builder.AddEcommerceObservability();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<InventoryExceptionHandler>();
 builder.Services.ConfigureHttpJsonOptions(options =>

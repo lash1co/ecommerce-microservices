@@ -6,6 +6,9 @@ x-api-environment: &api-environment
   Jwt__Issuer: ecommerce.identity
   Jwt__Audience: ecommerce.web
   Jwt__Secret: ${JWT_SECRET:-development-only-super-secret-key-for-ecommerce-identity-service}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://aspire-dashboard:18889
+  OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+  OTEL_METRIC_EXPORT_INTERVAL: 5000
 
 x-messaging-environment: &messaging-environment
   RabbitMq__HostName: rabbitmq
@@ -25,6 +28,17 @@ x-api-service: &api-service
     start_period: 20s
 
 services:
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:latest
+    container_name: ecommerce-observability
+    restart: unless-stopped
+    environment:
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "18888:18888"
+      - "4317:18889"
+      - "4318:18890"
+
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: ecommerce-sqlserver

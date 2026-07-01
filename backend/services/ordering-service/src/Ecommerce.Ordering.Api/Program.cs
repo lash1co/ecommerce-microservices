@@ -4,11 +4,13 @@ using Ecommerce.Ordering.Api;
 using Ecommerce.Ordering.Application;
 using Ecommerce.Ordering.Infrastructure;
 using Ecommerce.Ordering.Infrastructure.Persistence;
+using Ecommerce.BuildingBlocks.Observability;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders(); builder.Logging.AddConsole();
+builder.AddEcommerceObservability();
 builder.Services.AddProblemDetails(); builder.Services.AddExceptionHandler<OrderingExceptionHandler>();
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOrderingApplication(); builder.Services.AddOrderingInfrastructure(builder.Configuration);

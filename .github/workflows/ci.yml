@@ -156,6 +156,9 @@ jobs:
             --header "Content-Type: application/json" \
             --data '{"email":"admin@ecommerce.local","password":"Admin12345!"}' \
             http://localhost:5162/api/auth/login
+          curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors \
+            --output /dev/null \
+            http://localhost:18888/
 
       - name: Run real stack smoke and distributed purchase flow
         working-directory: frontend/web

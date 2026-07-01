@@ -5,4 +5,7 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
   </PropertyGroup>
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)building-blocks\Ecommerce.BuildingBlocks.Observability\Ecommerce.BuildingBlocks.Observability.csproj" />
+  </ItemGroup>
 </Project>

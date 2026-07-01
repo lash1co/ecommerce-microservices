@@ -1,6 +1,7 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using Ecommerce.ApiGateway;
+using Ecommerce.BuildingBlocks.Observability;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
@@ -8,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+builder.AddEcommerceObservability();
 builder.Services.AddProblemDetails();
 builder.Services.Configure<ServiceHealthOptions>(builder.Configuration.GetSection(ServiceHealthOptions.SectionName));
 builder.Services.AddHttpClient<ServiceHealthProbe>(client => client.Timeout = TimeSpan.FromSeconds(2));

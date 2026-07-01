@@ -2,6 +2,7 @@ using System.Text;
 using Ecommerce.Basket.Api;
 using Ecommerce.Basket.Application;
 using Ecommerce.Basket.Infrastructure;
+using Ecommerce.BuildingBlocks.Observability;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
@@ -10,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+builder.AddEcommerceObservability();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BasketExceptionHandler>();
 builder.Services.AddBasketApplication();
