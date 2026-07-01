@@ -22,7 +22,7 @@ internal sealed class ReviewEnabledConsumer(RabbitMqConnection connection, IOpti
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var rabbit = await connection.GetConnectionAsync(stoppingToken); await using var channel = await rabbit.CreateChannelAsync(cancellationToken: stoppingToken);
-        await channel.ExchangeDeclareAsync(options.Value.ExchangeName, ExchangeType.Topic, true, false, cancellationToken: stoppingToken);
+        await RabbitMqRetryPolicy.DeclareAsync(channel, options.Value.ExchangeName, QueueName, [ReviewEnabledIntegrationEvent.EventName], stoppingToken);
         await channel.ExchangeDeclareAsync(DeadLetterExchange, ExchangeType.Topic, true, false, cancellationToken: stoppingToken);
         await channel.QueueDeclareAsync(DeadLetterQueue, true, false, false, cancellationToken: stoppingToken);
         await channel.QueueBindAsync(DeadLetterQueue, DeadLetterExchange, ReviewEnabledIntegrationEvent.EventName, cancellationToken: stoppingToken);
@@ -50,8 +50,8 @@ internal sealed class ReviewEnabledConsumer(RabbitMqConnection connection, IOpti
             await scope.ServiceProvider.GetRequiredService<ISender>().Send(new RegisterReviewEligibilityCommand(value.Id, value.EventType, value.OrderId, value.CustomerId, value.ProductIds), token);
             await channel.BasicAckAsync(args.DeliveryTag, false, token);
         }
-        catch (JsonException exception) { logger.LogError(exception, "Malformed ReviewEnabled event moved to DLQ."); await channel.BasicRejectAsync(args.DeliveryTag, false, token); }
+        catch (JsonException exception) { logger.LogError(exception, "Malformed ReviewEnabled event moved to DLQ."); await RabbitMqRetryPolicy.DeadLetterAsync(channel, args, token); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception exception) { logger.LogError(exception, "ReviewEnabled event will be retried."); await channel.BasicNackAsync(args.DeliveryTag, false, true, token); }
+        catch (Exception exception) { logger.LogError(exception, "ReviewEnabled event failed; applying bounded retry policy."); await RabbitMqRetryPolicy.RetryOrDeadLetterAsync(channel, args, token); }
     }
 }

@@ -24,7 +24,7 @@ internal sealed class OrderingSagaConsumer(RabbitMqConnection connection, IOptio
     {
         var rabbit = await connection.GetConnectionAsync(stoppingToken);
         await using var channel = await rabbit.CreateChannelAsync(cancellationToken: stoppingToken);
-        await channel.ExchangeDeclareAsync(options.Value.ExchangeName, ExchangeType.Topic, true, false, cancellationToken: stoppingToken);
+        await RabbitMqRetryPolicy.DeclareAsync(channel, options.Value.ExchangeName, QueueName, EventNames, stoppingToken);
         await channel.QueueDeclareAsync(QueueName, true, false, false, cancellationToken: stoppingToken);
         foreach (var name in EventNames) await channel.QueueBindAsync(QueueName, options.Value.ExchangeName, name, cancellationToken: stoppingToken);
         await channel.BasicQosAsync(0, 10, false, stoppingToken);
@@ -44,9 +44,9 @@ internal sealed class OrderingSagaConsumer(RabbitMqConnection connection, IOptio
             await scope.ServiceProvider.GetRequiredService<ISender>().Send(command, cancellationToken);
             await channel.BasicAckAsync(args.DeliveryTag, false, cancellationToken);
         }
-        catch (JsonException exception) { logger.LogError(exception, "Malformed Saga event rejected."); await channel.BasicRejectAsync(args.DeliveryTag, false, cancellationToken); }
+        catch (JsonException exception) { logger.LogError(exception, "Malformed Saga event moved to DLQ."); await RabbitMqRetryPolicy.DeadLetterAsync(channel, args, cancellationToken); }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
-        catch (Exception exception) { logger.LogError(exception, "Saga event will be retried."); await channel.BasicNackAsync(args.DeliveryTag, false, true, cancellationToken); }
+        catch (Exception exception) { logger.LogError(exception, "Saga event failed; applying bounded retry policy."); await RabbitMqRetryPolicy.RetryOrDeadLetterAsync(channel, args, cancellationToken); }
     }
 
     private static ProcessSagaEventCommand CreateCommand(string? type, ReadOnlySpan<byte> body) => type switch

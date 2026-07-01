@@ -12,7 +12,19 @@ builder.Logging.AddConsole();
 builder.AddEcommerceObservability();
 builder.Services.AddProblemDetails();
 builder.Services.Configure<ServiceHealthOptions>(builder.Configuration.GetSection(ServiceHealthOptions.SectionName));
-builder.Services.AddHttpClient<ServiceHealthProbe>(client => client.Timeout = TimeSpan.FromSeconds(2));
+builder.Services.AddHttpClient<ServiceHealthProbe>()
+    .AddStandardResilienceHandler(options =>
+    {
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(3);
+        options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(1);
+        options.Retry.MaxRetryAttempts = 1;
+        options.Retry.Delay = TimeSpan.FromMilliseconds(100);
+        options.Retry.UseJitter = true;
+        options.CircuitBreaker.FailureRatio = 0.5;
+        options.CircuitBreaker.MinimumThroughput = 4;
+        options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(10);
+        options.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(10);
+    });
 builder.Services.AddReverseProxy().LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()

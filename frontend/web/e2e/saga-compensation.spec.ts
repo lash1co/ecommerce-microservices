@@ -52,7 +52,8 @@ test.describe('compensaciones de la saga @stack @compensation', () => {
       await expect.poll(async () => {
         const inventory = await api(request, 'GET', `/api/inventory/products/${product.id}`)
         return inventory.quantityReserved
-      }, eventually()).toBe(1)
+      }, eventually()).toBe(original.quantityReserved + 1)
+      await waitForPayment(request, customer, order.id)
 
       const payment = await api(request, 'POST', `/api/payments/${order.id}/fail`, customer, {
         reason: 'Pago rechazado por prueba de compensacion.',
@@ -68,7 +69,11 @@ test.describe('compensaciones de la saga @stack @compensation', () => {
       }, eventually()).toBe('Released')
 
       const inventory = await api(request, 'GET', `/api/inventory/products/${product.id}`)
-      expect(inventory).toMatchObject({ quantityOnHand: 10, quantityReserved: 0, quantityAvailable: 10 })
+      expect(inventory).toMatchObject({
+        quantityOnHand: 10,
+        quantityReserved: original.quantityReserved,
+        quantityAvailable: 10 - original.quantityReserved,
+      })
     } finally {
       await api(request, 'PUT', `/api/inventory/products/${product.id}`, admin, {
         quantityOnHand: original.quantityOnHand,
@@ -91,4 +96,11 @@ async function waitForOrderStatus(request: Parameters<typeof api>[0], token: str
     return statusName(order.status, ['PendingStock', 'AwaitingPayment', 'PaymentConfirmed', 'Shipped', 'Delivered', 'Cancelled'])
   }, eventually()).toBe(expected)
   return order
+}
+
+async function waitForPayment(request: Parameters<typeof api>[0], token: string, orderId: string) {
+  await expect.poll(async () => {
+    const response = await rawApi(request, 'GET', `/api/payments/${orderId}`, token)
+    return response.ok() ? 'ready' : response.status()
+  }, eventually()).toBe('ready')
 }

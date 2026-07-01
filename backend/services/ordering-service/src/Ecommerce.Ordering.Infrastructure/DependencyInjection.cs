@@ -22,7 +22,18 @@ public static class DependencyInjection
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddHttpClient<ICatalogProductReader, CatalogProductReader>((provider, client) =>
             client.BaseAddress = new Uri(provider.GetRequiredService<IOptions<CatalogOptions>>().Value.BaseUrl))
-            .AddStandardResilienceHandler(options => { options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(5); options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2); options.Retry.MaxRetryAttempts = 2; });
+            .AddStandardResilienceHandler(options =>
+            {
+                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(5);
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+                options.Retry.MaxRetryAttempts = 2;
+                options.Retry.Delay = TimeSpan.FromMilliseconds(200);
+                options.Retry.UseJitter = true;
+                options.CircuitBreaker.FailureRatio = 0.5;
+                options.CircuitBreaker.MinimumThroughput = 5;
+                options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(10);
+                options.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(15);
+            });
         services.AddHostedService<OutboxPublisherWorker>();
         services.AddHostedService<OrderingSagaConsumer>();
         return services;

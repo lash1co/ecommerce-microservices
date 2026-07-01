@@ -28,7 +28,7 @@ internal sealed class InventoryCommandConsumer(RabbitMqConnection connection, IO
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var rabbit = await connection.GetConnectionAsync(stoppingToken); await using var channel = await rabbit.CreateChannelAsync(cancellationToken: stoppingToken);
-        await channel.ExchangeDeclareAsync(options.Value.ExchangeName, ExchangeType.Topic, true, false, cancellationToken: stoppingToken); await channel.QueueDeclareAsync(QueueName, true, false, false, cancellationToken: stoppingToken);
+        await RabbitMqRetryPolicy.DeclareAsync(channel, options.Value.ExchangeName, QueueName, EventNames, stoppingToken); await channel.QueueDeclareAsync(QueueName, true, false, false, cancellationToken: stoppingToken);
         foreach (var name in EventNames) await channel.QueueBindAsync(QueueName, options.Value.ExchangeName, name, cancellationToken: stoppingToken);
         await channel.BasicQosAsync(0, 10, false, stoppingToken); var consumer = new AsyncEventingBasicConsumer(channel); consumer.ReceivedAsync += async (_, args) => await HandleAsync(channel, args, stoppingToken); var tag = await channel.BasicConsumeAsync(QueueName, false, consumer, stoppingToken);
         try { await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken); } catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { await channel.BasicCancelAsync(tag, false, CancellationToken.None); }
@@ -52,8 +52,8 @@ internal sealed class InventoryCommandConsumer(RabbitMqConnection connection, IO
             }
             db.InboxMessages.Add(new InboxMessage(messageId, args.BasicProperties.Type ?? "unknown", DateTimeOffset.UtcNow)); await db.SaveChangesAsync(cancellationToken); await channel.BasicAckAsync(args.DeliveryTag, false, cancellationToken);
         }
-        catch (Exception exception) when (exception is JsonException or FormatException) { logger.LogError(exception, "Malformed inventory command rejected."); await channel.BasicRejectAsync(args.DeliveryTag, false, cancellationToken); }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { } catch (Exception exception) { logger.LogError(exception, "Inventory command will be retried."); await channel.BasicNackAsync(args.DeliveryTag, false, true, cancellationToken); }
+        catch (Exception exception) when (exception is JsonException or FormatException) { logger.LogError(exception, "Malformed inventory command moved to DLQ."); await RabbitMqRetryPolicy.DeadLetterAsync(channel, args, cancellationToken); }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { } catch (Exception exception) { logger.LogError(exception, "Inventory command failed; applying bounded retry policy."); await RabbitMqRetryPolicy.RetryOrDeadLetterAsync(channel, args, cancellationToken); }
     }
 
     private static async Task DispatchAsync(ISender sender, string? type, ReadOnlyMemory<byte> body, CancellationToken token)

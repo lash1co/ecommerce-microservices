@@ -36,8 +36,7 @@ internal sealed class UserRegisteredConsumer(
         var consumer = new AsyncEventingBasicConsumer(channel);
         consumer.ReceivedAsync += async (_, eventArgs) =>
         {
-            var body = eventArgs.Body.ToArray();
-            await HandleDeliveryAsync(channel, eventArgs.DeliveryTag, body, stoppingToken);
+            await HandleDeliveryAsync(channel, eventArgs, stoppingToken);
         };
 
         var consumerTag = await channel.BasicConsumeAsync(
@@ -60,30 +59,29 @@ internal sealed class UserRegisteredConsumer(
 
     private async Task HandleDeliveryAsync(
         IChannel channel,
-        ulong deliveryTag,
-        byte[] body,
+        BasicDeliverEventArgs delivery,
         CancellationToken cancellationToken)
     {
         try
         {
-            var integrationEvent = JsonSerializer.Deserialize<UserRegisteredIntegrationEvent>(body, SerializerOptions)
+            var integrationEvent = JsonSerializer.Deserialize<UserRegisteredIntegrationEvent>(delivery.Body.Span, SerializerOptions)
                 ?? throw new JsonException("The user registration event is empty.");
 
             await StoreNotificationAsync(integrationEvent, cancellationToken);
-            await channel.BasicAckAsync(deliveryTag, multiple: false, cancellationToken);
+            await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false, cancellationToken);
         }
         catch (JsonException exception)
         {
             logger.LogError(exception, "A malformed user registration event was moved to the dead-letter queue.");
-            await channel.BasicRejectAsync(deliveryTag, requeue: false, cancellationToken);
+            await RabbitMqRetryPolicy.DeadLetterAsync(channel, delivery, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "User registration event processing failed and will be retried.");
-            await channel.BasicNackAsync(deliveryTag, multiple: false, requeue: true, cancellationToken);
+            logger.LogError(exception, "User registration event failed; applying bounded retry policy.");
+            await RabbitMqRetryPolicy.RetryOrDeadLetterAsync(channel, delivery, cancellationToken);
         }
     }
 
@@ -140,6 +138,12 @@ internal sealed class UserRegisteredConsumer(
 
     private async Task DeclareTopologyAsync(IChannel channel, CancellationToken cancellationToken)
     {
+        await RabbitMqRetryPolicy.DeclareAsync(
+            channel,
+            options.Value.ExchangeName,
+            QueueName,
+            [UserRegisteredIntegrationEvent.EventName],
+            cancellationToken);
         await channel.ExchangeDeclareAsync(
             options.Value.ExchangeName,
             ExchangeType.Topic,

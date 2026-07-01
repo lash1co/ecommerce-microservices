@@ -27,7 +27,7 @@ internal sealed class PurchaseNotificationConsumer(RabbitMqConnection connection
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var rabbit = await connection.GetConnectionAsync(stoppingToken); await using var channel = await rabbit.CreateChannelAsync(cancellationToken: stoppingToken);
-        await channel.ExchangeDeclareAsync(options.Value.ExchangeName, ExchangeType.Topic, true, false, cancellationToken: stoppingToken);
+        await RabbitMqRetryPolicy.DeclareAsync(channel, options.Value.ExchangeName, QueueName, EventNames, stoppingToken);
         await channel.ExchangeDeclareAsync(DeadLetterExchange, ExchangeType.Topic, true, false, cancellationToken: stoppingToken);
         await channel.QueueDeclareAsync(DeadLetterQueue, true, false, false, cancellationToken: stoppingToken);
         foreach (var name in EventNames) await channel.QueueBindAsync(DeadLetterQueue, DeadLetterExchange, name, cancellationToken: stoppingToken);
@@ -54,9 +54,9 @@ internal sealed class PurchaseNotificationConsumer(RabbitMqConnection connection
             db.EmailMessages.Add(new EmailMessage(data.Id, contact.Email, data.Title, data.HtmlBody, DateTimeOffset.UtcNow));
             await db.SaveChangesAsync(token); await channel.BasicAckAsync(args.DeliveryTag, false, token);
         }
-        catch (JsonException exception) { logger.LogError(exception, "Malformed purchase event moved to DLQ."); await channel.BasicRejectAsync(args.DeliveryTag, false, token); }
+        catch (JsonException exception) { logger.LogError(exception, "Malformed purchase event moved to DLQ."); await RabbitMqRetryPolicy.DeadLetterAsync(channel, args, token); }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (Exception exception) { logger.LogError(exception, "Purchase notification will be retried."); await channel.BasicNackAsync(args.DeliveryTag, false, true, token); }
+        catch (Exception exception) { logger.LogError(exception, "Purchase notification failed; applying bounded retry policy."); await RabbitMqRetryPolicy.RetryOrDeadLetterAsync(channel, args, token); }
     }
 
     private static PurchaseData Map(string? type, ReadOnlySpan<byte> body) => type switch

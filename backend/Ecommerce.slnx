@@ -4,6 +4,9 @@
     <Project Path="building-blocks/Ecommerce.BuildingBlocks.Messaging/Ecommerce.BuildingBlocks.Messaging.csproj" />
     <Project Path="building-blocks/Ecommerce.BuildingBlocks.Observability/Ecommerce.BuildingBlocks.Observability.csproj" />
   </Folder>
+  <Folder Name="/building-blocks/tests/">
+    <Project Path="building-blocks/tests/Ecommerce.BuildingBlocks.Messaging.Tests/Ecommerce.BuildingBlocks.Messaging.Tests.csproj" />
+  </Folder>
   <Folder Name="/contracts/">
     <Project Path="contracts/Ecommerce.Identity.Contracts/Ecommerce.Identity.Contracts.csproj" />
     <Project Path="contracts/Ecommerce.Inventory.Contracts/Ecommerce.Inventory.Contracts.csproj" />

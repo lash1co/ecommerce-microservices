@@ -22,6 +22,8 @@ Open `http://localhost:18888`. Local Docker uses anonymous access; do not reuse 
 
 Generate a purchase or run the real-stack Playwright flows to see a trace cross the API Gateway, HTTP services, Outbox workers, RabbitMQ and consumers. The dashboard also exposes live metrics and correlated logs for each service.
 
+Repeated consumer failures are bounded by the retry/DLQ policy described in `docs/resilience.md`, preventing poison messages from exhausting the dashboard telemetry limits.
+
 ## Configuration
 
 The standard OpenTelemetry environment variables remain available:

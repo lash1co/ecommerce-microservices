@@ -172,6 +172,10 @@ jobs:
         working-directory: frontend/web
         run: pnpm test:e2e --grep '@messaging'
 
+      - name: Verify bounded retries and dead-letter queue
+        working-directory: frontend/web
+        run: pnpm test:e2e --grep '@resilience'
+
       - name: Capture Compose diagnostics
         if: always()
         run: |

@@ -17,14 +17,14 @@ internal sealed class PaymentRequestedConsumer(RabbitMqConnection connection, IO
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var rabbit = await connection.GetConnectionAsync(stoppingToken); await using var channel = await rabbit.CreateChannelAsync(cancellationToken: stoppingToken);
-        await channel.ExchangeDeclareAsync(options.Value.ExchangeName, ExchangeType.Topic, true, false, cancellationToken: stoppingToken); await channel.QueueDeclareAsync(QueueName, true, false, false, cancellationToken: stoppingToken); await channel.QueueBindAsync(QueueName, options.Value.ExchangeName, PaymentRequestedIntegrationEvent.EventName, cancellationToken: stoppingToken);
+        await RabbitMqRetryPolicy.DeclareAsync(channel, options.Value.ExchangeName, QueueName, [PaymentRequestedIntegrationEvent.EventName], stoppingToken); await channel.QueueDeclareAsync(QueueName, true, false, false, cancellationToken: stoppingToken); await channel.QueueBindAsync(QueueName, options.Value.ExchangeName, PaymentRequestedIntegrationEvent.EventName, cancellationToken: stoppingToken);
         var consumer = new AsyncEventingBasicConsumer(channel); consumer.ReceivedAsync += async (_, args) => await HandleAsync(channel, args, stoppingToken); var tag = await channel.BasicConsumeAsync(QueueName, false, consumer, stoppingToken);
         try { await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken); } catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { await channel.BasicCancelAsync(tag, false, CancellationToken.None); }
     }
     private async Task HandleAsync(IChannel channel, BasicDeliverEventArgs args, CancellationToken cancellationToken)
     {
         try { var value = JsonSerializer.Deserialize<PaymentRequestedIntegrationEvent>(args.Body.Span, JsonOptions) ?? throw new JsonException(); await using var scope = scopes.CreateAsyncScope(); await scope.ServiceProvider.GetRequiredService<ISender>().Send(new RegisterPaymentRequestCommand(value.Id, value.EventType, value.OrderId, value.CustomerId, value.Amount, value.Currency), cancellationToken); await channel.BasicAckAsync(args.DeliveryTag, false, cancellationToken); }
-        catch (JsonException exception) { logger.LogError(exception, "Malformed payment request rejected."); await channel.BasicRejectAsync(args.DeliveryTag, false, cancellationToken); }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { } catch (Exception exception) { logger.LogError(exception, "Payment request will be retried."); await channel.BasicNackAsync(args.DeliveryTag, false, true, cancellationToken); }
+        catch (JsonException exception) { logger.LogError(exception, "Malformed payment request moved to DLQ."); await RabbitMqRetryPolicy.DeadLetterAsync(channel, args, cancellationToken); }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { } catch (Exception exception) { logger.LogError(exception, "Payment request failed; applying bounded retry policy."); await RabbitMqRetryPolicy.RetryOrDeadLetterAsync(channel, args, cancellationToken); }
     }
 }
