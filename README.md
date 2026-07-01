@@ -1,27 +1,160 @@
 # Ecommerce Microservices
 
-Ecommerce reference application built with .NET 10 microservices and a React 18 frontend.
+Ecommerce reference application built with .NET 10 microservices and a React 18 frontend. The repository is designed as a functional MVP that demonstrates distributed architecture patterns without requiring Azure, AWS, or any cloud account.
 
-The goal of this repository is to demonstrate practical microservice patterns in a functional MVP:
+## What this project demonstrates
 
 - Clean Architecture per service.
 - MediatR-oriented application use cases.
 - RabbitMQ integration events.
-- Outbox pattern.
-- Saga pattern for checkout.
+- Outbox and Inbox patterns.
+- Saga orchestration for checkout and compensation.
+- Bounded RabbitMQ retries and dead-letter queues.
 - Database per service.
-- JWT authentication and role-based access.
+- JWT authentication and role-based authorization.
 - React 18 with TypeScript, Zustand, TanStack Query, Vitest, and Playwright.
+- Docker Compose local infrastructure.
+- OpenTelemetry instrumentation with Aspire Dashboard.
+- CI checks for build, tests, audits, Compose, and real stack smoke tests.
 
-## Current Branch
+## Services and data stores
 
-```txt
-feature/demo-data-purchase-flow
+| Component | Responsibility | Store |
+| --- | --- | --- |
+| API Gateway | Single frontend entry point, routing, JWT pre-authorization, rate limits, readiness | None |
+| Identity | Registration, email confirmation, login, JWT, roles, admin seed | SQL Server |
+| Catalog | Products, categories, prices, filters, product images | PostgreSQL + local image storage |
+| Inventory | Stock, reservations, release, commit | SQL Server |
+| Basket | Customer shopping cart | Redis |
+| Ordering | Orders and checkout Saga orchestration | PostgreSQL |
+| Payment | Simulated payment approval/rejection | MySQL |
+| Review | Delivered-order eligibility, ratings, comments | PostgreSQL |
+| Notification | Email queue, customer notifications, Inbox deduplication | PostgreSQL |
+| Web | React storefront/admin UI | Browser |
+
+MongoDB is included only as an optional Compose profile for future logistics experiments. The current MVP intentionally removed the dedicated Shipping Service.
+
+## Local quick start
+
+Prerequisites:
+
+- Docker Desktop
+- .NET SDK 10
+- Node.js 22
+- pnpm 11.7.0
+
+Create local environment variables:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-This branch adds reproducible demonstration data and a real distributed purchase acceptance flow.
+Build and start the full stack:
 
-## Repository Layout
+```powershell
+docker compose up --build -d
+```
+
+Load demo data:
+
+```powershell
+docker compose --profile demo build demo-seed
+docker compose --profile demo run --rm demo-seed
+```
+
+Open:
+
+- Storefront: `http://localhost:5173`
+- API Gateway: `http://localhost:5162`
+- Gateway readiness: `http://localhost:5162/health/ready`
+- RabbitMQ Management: `http://localhost:15672`
+- MailHog: `http://localhost:8025`
+- Aspire Dashboard: `http://localhost:18888`
+
+Default local admin:
+
+```txt
+Email: admin@ecommerce.local
+Password: Admin12345!
+```
+
+RabbitMQ local credentials:
+
+```txt
+User: ecommerce
+Password: ecommerce
+```
+
+These are development defaults only. Change `.env` values for any non-local environment.
+
+## Main MVP flow
+
+1. Admin creates and publishes products with image, title, description, price, and stock.
+2. Customer registers and confirms the account from the MailHog email link.
+3. Customer logs in and receives a JWT.
+4. Customer filters products and adds items to the basket.
+5. Customer creates an order.
+6. Ordering Saga requests inventory reservation.
+7. Payment Service creates a simulated payment.
+8. Customer completes or rejects the fake payment.
+9. If payment succeeds, stock is committed and the order is marked as shipped.
+10. Customer confirms delivery.
+11. Reviews are enabled for delivered products.
+12. Customer leaves rating and comment.
+
+If stock is unavailable or payment is rejected, the Saga compensates by cancelling the order and releasing inventory.
+
+## Useful local commands
+
+Backend:
+
+```powershell
+dotnet restore backend/Ecommerce.slnx --configfile NuGet.config
+dotnet build backend/Ecommerce.slnx --configuration Release
+dotnet test backend/Ecommerce.slnx --configuration Release
+dotnet list backend/Ecommerce.slnx package --vulnerable --include-transitive --config NuGet.config
+```
+
+Frontend:
+
+```powershell
+cd frontend/web
+pnpm install --frozen-lockfile
+pnpm test
+pnpm build
+pnpm audit --audit-level moderate
+```
+
+Real stack Playwright tests:
+
+```powershell
+cd frontend/web
+$env:E2E_REAL_API='true'
+pnpm test:e2e --grep '@stack'
+```
+
+Targeted full-stack tests:
+
+```powershell
+pnpm test:e2e --grep '@happy'
+pnpm test:e2e --grep '@compensation'
+pnpm test:e2e --grep '@messaging'
+pnpm test:e2e --grep '@resilience'
+```
+
+Docker operations:
+
+```powershell
+docker compose ps
+docker compose logs -f gateway
+docker compose logs -f ordering payment inventory
+docker compose down
+docker compose down --volumes
+```
+
+`docker compose down --volumes` deletes databases and queues. Catalog images are bind-mounted under `backend/services/catalog-service/src/Ecommerce.Catalog.Api/storage/catalog-images`.
+
+## Repository layout
 
 ```txt
 backend/
@@ -30,97 +163,47 @@ backend/
   services/
     api-gateway/
     basket-service/
-    identity-service/
     catalog-service/
+    identity-service/
     inventory-service/
+    notification-service/
     ordering-service/
     payment-service/
     review-service/
-    notification-service/
 frontend/
   web/
 docs/
 docker-compose.yml
 ```
 
-## Complete Local Stack
-
-Create local development variables and start every component with:
-
-```powershell
-Copy-Item .env.example .env
-docker compose up --build -d
-docker compose --profile demo build demo-seed
-docker compose --profile demo run --rm demo-seed
-```
-
-The storefront runs at http://localhost:5173 and the API Gateway at http://localhost:5162. Check coordinated readiness at http://localhost:5162/health/ready.
-
-Exposed tools:
-
-- RabbitMQ Management: http://localhost:15672
-- MailHog: http://localhost:8025
-- SQL Server: localhost,1433
-- PostgreSQL: localhost,5432
-- MySQL: localhost,3307
-- Redis: localhost,6379
-
-MongoDB is optional because the simplified MVP has no Shipping Service. Start it with the `optional` Compose profile when needed.
-
-## Backend
-
-The backend solution is:
+Each backend service follows:
 
 ```txt
-backend/Ecommerce.slnx
+Service.Api
+Service.Application
+Service.Domain
+Service.Infrastructure
 ```
 
-Build it with:
+## Documentation map
 
-```powershell
-dotnet build backend/Ecommerce.slnx
-```
-
-## Frontend
-
-```powershell
-cd frontend/web
-pnpm install
-pnpm dev
-```
-
-The web app runs at http://localhost:5173 and uses the API Gateway at http://localhost:5162.
-
-## Implemented Services
-
-- Identity Service: registration, email confirmation, login, JWT, roles, admin seed, and an Outbox publisher.
-- Notification Service: RabbitMQ consumer, Inbox deduplication, persistent email queue, SMTP retries, and MailHog delivery.
-- Catalog Service: categories, product lifecycle, image uploads, admin authorization, filtering, sorting, and pagination.
-- Inventory Service: SQL Server stock, idempotent reservations, optimistic concurrency, Outbox events, release, and commit flows.
-- Basket Service: authenticated Redis carts, Catalog price snapshots, distributed update locks, expiration, and resilient HTTP calls.
-- Ordering and Payment: PostgreSQL orders, MySQL simulated payments, Inbox/Outbox delivery, and an event-driven checkout Saga.
-- Review Service: delivered-order eligibility, one review per purchased product, public ratings, Inbox, and Outbox.
-- Purchase Notifications: local customer contact projection, paid/cancelled/shipped/delivered emails, Inbox deduplication, and authenticated history.
-- API Gateway: YARP routing, JWT pre-authorization, rate limiting, CORS, correlation IDs, and aggregate readiness checks.
-- React Web App: responsive catalog, authentication, basket, checkout, orders, reviews, notifications, and Admin operations.
-- End-to-End Tests: deterministic Playwright journeys plus an optional API Gateway full-stack smoke profile.
-- Full-Stack Compose: container images, internal service discovery, health-aware startup and persistent local volumes.
-- Continuous Integration: .NET, Vitest, Playwright and real Docker stack validation with failure artifacts.
-- Demo Acceptance Flow: generated product photography and a browser journey from registration through review notification.
-
-See:
-
-- `docs/identity-service.md`
-- `docs/user-registration-notifications.md`
-- `docs/catalog-service.md`
-- `docs/inventory-service.md`
-- `docs/basket-service.md`
-- `docs/ordering-payment-saga.md`
-- `docs/review-service.md`
-- `docs/order-notifications.md`
-- `docs/api-gateway.md`
-- `docs/react-web-app.md`
-- `docs/end-to-end-testing.md`
-- `docs/full-stack-compose.md`
-- `docs/continuous-integration.md`
-- `docs/demo-data-purchase-flow.md`
+- `docs/architecture.md`: service map, communication, Outbox, Saga, simplified delivery.
+- `docs/full-stack-compose.md`: Docker Compose setup and operations.
+- `docs/demo-data-purchase-flow.md`: seeded products and real browser purchase flow.
+- `docs/identity-service.md`: registration, email confirmation, JWT, roles.
+- `docs/catalog-service.md`: products, categories, images, filters.
+- `docs/inventory-service.md`: SQL Server stock and reservation model.
+- `docs/basket-service.md`: Redis basket and catalog price snapshots.
+- `docs/ordering-payment-saga.md`: checkout Saga and simulated payment.
+- `docs/review-service.md`: delivered-order eligibility and ratings.
+- `docs/order-notifications.md`: purchase status notifications.
+- `docs/user-registration-notifications.md`: registration email notification flow.
+- `docs/api-gateway.md`: YARP, auth, CORS, rate limits, readiness.
+- `docs/react-web-app.md`: frontend structure and app flows.
+- `docs/end-to-end-testing.md`: Playwright strategy.
+- `docs/event-contract-testing.md`: event compatibility checks.
+- `docs/observability.md`: OpenTelemetry and Aspire Dashboard.
+- `docs/resilience.md`: HTTP resilience, RabbitMQ retries, DLQ operations.
+- `docs/security-quality.md`: dependency audits and local secret handling.
+- `docs/continuous-integration.md`: GitHub Actions workflow.
+- `docs/branching-strategy.md`: feature branch workflow.

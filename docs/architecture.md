@@ -9,9 +9,9 @@
 | Catalog Service | Products, images, prices, filters | PostgreSQL |
 | Inventory Service | Stock, reservations, releases, committed units | SQL Server |
 | Basket Service | Customer shopping cart | Redis |
-| Ordering Service | Orders, checkout state, saga orchestration | SQL Server or PostgreSQL |
+| Ordering Service | Orders, checkout state, saga orchestration | PostgreSQL |
 | Payment Service | Simulated payments | MySQL |
-| Notification Service | Email notifications and notification history | PostgreSQL or MongoDB |
+| Notification Service | Email notifications and notification history | PostgreSQL |
 | Review Service | Product ratings and comments | PostgreSQL |
 
 ## Service Architecture

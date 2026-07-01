@@ -7,6 +7,7 @@ GitHub Actions runs `.github/workflows/ci.yml` for pushes to `main` and feature 
 ### Backend build and tests
 
 - Restores `backend/Ecommerce.slnx` with .NET 10.
+- Audits direct and transitive NuGet dependencies for known vulnerabilities.
 - Builds every service in Release mode.
 - Runs all xUnit projects without rebuilding.
 - Uploads TRX results for seven days, including failed runs.
@@ -14,6 +15,7 @@ GitHub Actions runs `.github/workflows/ci.yml` for pushes to `main` and feature 
 ### Frontend build and tests
 
 - Installs the pinned pnpm lockfile on Node.js 22.
+- Audits frontend dependencies at `moderate` severity or higher.
 - Runs Vitest and the production TypeScript/Vite build.
 - Installs Chromium and runs the deterministic Playwright suite.
 - Uploads Playwright reports, traces and screenshots when available.
@@ -37,6 +39,7 @@ Backend:
 
 ```powershell
 dotnet restore backend/Ecommerce.slnx --configfile NuGet.config
+dotnet list backend/Ecommerce.slnx package --vulnerable --include-transitive --config NuGet.config
 dotnet build backend/Ecommerce.slnx --configuration Release --no-restore
 dotnet test backend/Ecommerce.slnx --configuration Release --no-build
 ```
@@ -46,6 +49,7 @@ Frontend:
 ```powershell
 cd frontend/web
 pnpm install --frozen-lockfile
+pnpm audit --audit-level moderate
 pnpm test
 pnpm build
 pnpm test:e2e

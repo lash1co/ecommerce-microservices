@@ -28,12 +28,18 @@ feature/order-notifications
 feature/api-gateway-routing
 feature/react-web-app
 feature/e2e-tests
+feature/observability
+feature/resilience-retries-dlq
+feature/security-quality-checks
+feature/final-documentation
 ```
 
-## Current First Branch
+## Finalization Branches
 
-```txt
-feature/sprint-1-foundations
-```
+The final local-only delivery uses three closing branches:
 
-This branch will contain the initial monorepo structure, Docker Compose, shared building blocks, API Gateway foundation, Identity Service, and Notification Service bootstrap.
+- `feature/final-documentation`
+- `feature/final-validation`
+- `feature/github-publication`
+
+Cloud deployment branches are intentionally out of scope for this MVP.
