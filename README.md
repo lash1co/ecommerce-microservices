@@ -208,3 +208,6 @@ Service.Infrastructure
 - `docs/continuous-integration.md`: GitHub Actions workflow.
 - `docs/final-validation.md`: final local acceptance results and reproduction commands.
 - `docs/branching-strategy.md`: feature branch workflow.
+
+Repository collaboration and disclosure guidance is available in
+`CONTRIBUTING.md` and `SECURITY.md`.
