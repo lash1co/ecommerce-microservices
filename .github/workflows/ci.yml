@@ -32,6 +32,9 @@ jobs:
       - name: Restore
         run: dotnet restore backend/Ecommerce.slnx --configfile NuGet.config
 
+      - name: Audit .NET dependencies
+        run: dotnet list backend/Ecommerce.slnx package --vulnerable --include-transitive --config NuGet.config
+
       - name: Build
         run: dotnet build backend/Ecommerce.slnx --configuration Release --no-restore
 
@@ -79,6 +82,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Audit frontend dependencies
+        run: pnpm audit --audit-level moderate
 
       - name: Run unit tests
         run: pnpm test
