@@ -206,4 +206,5 @@ Service.Infrastructure
 - `docs/resilience.md`: HTTP resilience, RabbitMQ retries, DLQ operations.
 - `docs/security-quality.md`: dependency audits and local secret handling.
 - `docs/continuous-integration.md`: GitHub Actions workflow.
+- `docs/final-validation.md`: final local acceptance results and reproduction commands.
 - `docs/branching-strategy.md`: feature branch workflow.
