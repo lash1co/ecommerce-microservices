@@ -42,6 +42,11 @@ internal sealed class CatalogRepository(CatalogDbContext dbContext) : ICatalogRe
         return dbContext.ProductImages.AddAsync(image, cancellationToken).AsTask();
     }
 
+    public void RemoveProduct(Product product)
+    {
+        dbContext.Products.Remove(product);
+    }
+
     public Task<Product?> GetProductAsync(Guid id, CancellationToken cancellationToken)
     {
         return dbContext.Products

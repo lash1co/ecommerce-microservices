@@ -39,11 +39,16 @@ export const api = {
   product: (id: string) => request<Product>(`/api/catalog/products/${id}`),
   createCategory: (name: string) => request<Category>('/api/catalog/categories', { method: 'POST', body: json({ name }) }),
   createProduct: (value: { categoryId: string; sku: string; title: string; description: string; price: number; currency: string }) => request<Product>('/api/catalog/products', { method: 'POST', body: json(value) }),
+  updateProduct: (id: string, value: { categoryId: string; title: string; description: string; price: number; currency: string }) => request<Product>(`/api/catalog/products/${id}`, { method: 'PUT', body: json(value) }),
   publishProduct: (id: string) => request<Product>(`/api/catalog/products/${id}/publish`, { method: 'POST' }),
+  archiveProduct: (id: string) => request<Product>(`/api/catalog/products/${id}/archive`, { method: 'POST' }),
+  restoreProduct: (id: string) => request<Product>(`/api/catalog/products/${id}/restore`, { method: 'POST' }),
+  deleteProduct: (id: string) => request<void>(`/api/catalog/products/${id}`, { method: 'DELETE' }),
   uploadProductImage: (id: string, file: File, altText: string) => {
     const form = new FormData(); form.append('file', file); form.append('altText', altText)
     return request(`/api/catalog/products/${id}/images`, { method: 'POST', body: form })
   },
+  deleteProductImage: (productId: string, imageId: string) => request<void>(`/api/catalog/products/${productId}/images/${imageId}`, { method: 'DELETE' }),
   basket: () => request<Basket>('/api/basket'),
   addBasketItem: (productId: string, quantity = 1) => request<Basket>('/api/basket/items', { method: 'POST', body: json({ productId, quantity }) }),
   updateBasketItem: (productId: string, quantity: number) => request<Basket>(`/api/basket/items/${productId}`, { method: 'PUT', body: json({ quantity }) }),

@@ -41,6 +41,8 @@ export async function authenticate(page: Page, role: 'Customer' | 'Admin' = 'Cus
 export async function installApiMocks(page: Page) {
   let basket = createBasket(1)
   const orders: unknown[] = []
+  let catalogProduct = { ...product, category, images: [] as { id: string; url: string; altText: string; displayOrder: number }[], createdOnUtc: now, updatedOnUtc: now }
+  let productDeleted = false
 
   await page.route(`${apiOrigin}/api/**`, async (route) => {
     const request = route.request()
@@ -50,8 +52,35 @@ export async function installApiMocks(page: Page) {
 
     if (method === 'GET' && path === '/api/catalog/categories') return respond(route, [category])
     if (method === 'GET' && path === '/api/catalog/products') {
-      const items = url.searchParams.get('search') === 'sin-resultados' ? [] : [product]
+      const items = url.searchParams.get('search') === 'sin-resultados' || productDeleted ? [] : [{ ...catalogProduct, primaryImageUrl: catalogProduct.images[0]?.url ?? null }]
       return respond(route, { items, page: 1, pageSize: 12, totalCount: items.length, totalPages: 1 })
+    }
+    if (method === 'GET' && path === `/api/catalog/products/${product.id}`) {
+      return productDeleted ? respond(route, { title: 'Resource not found', status: 404 }, 404) : respond(route, catalogProduct)
+    }
+    if (method === 'PUT' && path === `/api/catalog/products/${product.id}`) {
+      catalogProduct = { ...catalogProduct, ...(request.postDataJSON() as object), updatedOnUtc: now }
+      return respond(route, catalogProduct)
+    }
+    if (method === 'POST' && path === `/api/catalog/products/${product.id}/publish`) {
+      catalogProduct = { ...catalogProduct, status: 'Published' }
+      return respond(route, catalogProduct)
+    }
+    if (method === 'POST' && path === `/api/catalog/products/${product.id}/archive`) {
+      catalogProduct = { ...catalogProduct, status: 'Archived' }
+      return respond(route, catalogProduct)
+    }
+    if (method === 'POST' && path === `/api/catalog/products/${product.id}/restore`) {
+      catalogProduct = { ...catalogProduct, status: 'Draft' }
+      return respond(route, catalogProduct)
+    }
+    if (method === 'DELETE' && path === `/api/catalog/products/${product.id}`) {
+      productDeleted = true
+      return respond(route, undefined, 204)
+    }
+    if (method === 'DELETE' && path.startsWith(`/api/catalog/products/${product.id}/images/`)) {
+      catalogProduct = { ...catalogProduct, images: [] }
+      return respond(route, undefined, 204)
     }
     if (method === 'POST' && path === '/api/auth/login') return respond(route, session())
     if (method === 'GET' && path === '/api/basket') return respond(route, basket)

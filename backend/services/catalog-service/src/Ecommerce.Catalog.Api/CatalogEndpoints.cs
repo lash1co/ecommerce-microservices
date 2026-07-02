@@ -102,6 +102,21 @@ internal static class CatalogEndpoints
             CancellationToken cancellationToken) =>
             Results.Ok(await sender.Send(new ArchiveProductCommand(productId), cancellationToken)));
 
+        admin.MapPost("/products/{productId:guid}/restore", async (
+            Guid productId,
+            ISender sender,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await sender.Send(new RestoreProductCommand(productId), cancellationToken)));
+
+        admin.MapDelete("/products/{productId:guid}", async (
+            Guid productId,
+            ISender sender,
+            CancellationToken cancellationToken) =>
+        {
+            await sender.Send(new DeleteProductCommand(productId), cancellationToken);
+            return Results.NoContent();
+        });
+
         admin.MapPost("/products/{productId:guid}/images", async (
             Guid productId,
             IFormFile file,

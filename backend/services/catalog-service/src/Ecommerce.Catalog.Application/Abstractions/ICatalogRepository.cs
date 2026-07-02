@@ -12,6 +12,7 @@ public interface ICatalogRepository
     Task<bool> CategorySlugExistsAsync(string slug, CancellationToken cancellationToken);
     Task AddProductAsync(Product product, CancellationToken cancellationToken);
     Task AddProductImageAsync(ProductImage image, CancellationToken cancellationToken);
+    void RemoveProduct(Product product);
     Task<Product?> GetProductAsync(Guid id, CancellationToken cancellationToken);
     Task<bool> ProductSkuExistsAsync(string sku, Guid? excludingProductId, CancellationToken cancellationToken);
     Task<PagedResult<ProductSummaryResponse>> SearchProductsAsync(

@@ -60,9 +60,19 @@ internal sealed class LocalProductImageStorage : IProductImageStorage
         }
 
         var filePath = Path.GetFullPath(Path.Combine(_rootPath, fileName));
-        if (Path.GetDirectoryName(filePath) == _rootPath && File.Exists(filePath))
+        if (!string.Equals(Path.GetDirectoryName(filePath), _rootPath, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("The image path is outside the configured catalog storage.");
+        }
+
+        if (File.Exists(filePath))
         {
             File.Delete(filePath);
+        }
+
+        if (File.Exists(filePath))
+        {
+            throw new IOException($"Catalog image '{fileName}' could not be deleted.");
         }
 
         return Task.CompletedTask;
