@@ -72,6 +72,11 @@ public sealed class Product
     public string RemoveImage(Guid imageId, DateTimeOffset updatedOnUtc)
     {
         EnsureNotArchived();
+        if (Status == ProductStatus.Published && _images.Count == 1)
+        {
+            throw new DomainException("A published product must keep at least one image.");
+        }
+
         var image = _images.FirstOrDefault(candidate => candidate.Id == imageId)
             ?? throw new DomainException("Product image was not found.");
 
@@ -101,6 +106,25 @@ public sealed class Product
     {
         Status = ProductStatus.Archived;
         UpdatedOnUtc = updatedOnUtc;
+    }
+
+    public void RestoreToDraft(DateTimeOffset updatedOnUtc)
+    {
+        if (Status != ProductStatus.Archived)
+        {
+            throw new DomainException("Only archived products can be restored.");
+        }
+
+        Status = ProductStatus.Draft;
+        UpdatedOnUtc = updatedOnUtc;
+    }
+
+    public void EnsureCanBePermanentlyDeleted()
+    {
+        if (Status != ProductStatus.Archived)
+        {
+            throw new DomainException("A product must be archived before permanent deletion.");
+        }
     }
 
     private void SetDetails(Guid categoryId, string title, string description, decimal price, string currency)

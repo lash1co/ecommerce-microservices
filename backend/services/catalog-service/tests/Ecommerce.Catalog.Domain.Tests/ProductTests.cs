@@ -52,6 +52,16 @@ public sealed class ProductTests
     }
 
     [Fact]
+    public void RemoveLastImage_FromPublishedProduct_IsRejected()
+    {
+        var product = CreateProduct();
+        var image = product.AddImage("/catalog-images/product.webp", "Product", DateTimeOffset.UtcNow);
+        product.Publish(DateTimeOffset.UtcNow);
+
+        Assert.Throws<DomainException>(() => product.RemoveImage(image.Id, DateTimeOffset.UtcNow));
+    }
+
+    [Fact]
     public void UpdateDetails_AfterArchive_IsRejected()
     {
         var product = CreateProduct();
@@ -64,6 +74,41 @@ public sealed class ProductTests
             25m,
             "USD",
             DateTimeOffset.UtcNow));
+    }
+
+    [Fact]
+    public void RestoreToDraft_AfterArchive_AllowsEditingAndPublishingAgain()
+    {
+        var product = CreateProduct();
+        product.AddImage("/catalog-images/product.webp", "Product", DateTimeOffset.UtcNow);
+        product.Publish(DateTimeOffset.UtcNow);
+        product.Archive(DateTimeOffset.UtcNow);
+
+        product.RestoreToDraft(DateTimeOffset.UtcNow);
+        product.UpdateDetails(Guid.NewGuid(), "Restored", "Restored description", 30m, "COP", DateTimeOffset.UtcNow);
+        product.Publish(DateTimeOffset.UtcNow);
+
+        Assert.Equal(ProductStatus.Published, product.Status);
+        Assert.Equal("Restored", product.Title);
+    }
+
+    [Fact]
+    public void PermanentDeletion_RequiresArchivedStatus()
+    {
+        var product = CreateProduct();
+
+        Assert.Throws<DomainException>(product.EnsureCanBePermanentlyDeleted);
+
+        product.Archive(DateTimeOffset.UtcNow);
+        product.EnsureCanBePermanentlyDeleted();
+    }
+
+    [Fact]
+    public void RestoreToDraft_WhenNotArchived_IsRejected()
+    {
+        var product = CreateProduct();
+
+        Assert.Throws<DomainException>(() => product.RestoreToDraft(DateTimeOffset.UtcNow));
     }
 
     private static Product CreateProduct(decimal price = 19.99m)

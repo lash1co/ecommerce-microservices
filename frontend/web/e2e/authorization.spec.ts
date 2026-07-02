@@ -15,5 +15,5 @@ test('muestra el catalogo operativo al administrador', async ({ page }) => {
   await page.goto('/admin')
   await expect(page.getByRole('heading', { name: 'Administrar tienda' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Administrar' })).toBeVisible()
-  await expect(page.getByRole('cell', { name: product.title })).toBeVisible()
+  await expect(page.getByRole('cell', { name: product.title, exact: true })).toBeVisible()
 })

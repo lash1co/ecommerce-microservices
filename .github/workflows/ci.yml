@@ -182,6 +182,10 @@ jobs:
         working-directory: frontend/web
         run: pnpm test:e2e --grep '@resilience'
 
+      - name: Verify catalog administration lifecycle
+        working-directory: frontend/web
+        run: pnpm test:e2e --grep '@catalog-admin'
+
       - name: Capture Compose diagnostics
         if: always()
         run: |

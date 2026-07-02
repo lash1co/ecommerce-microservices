@@ -7,7 +7,7 @@ Catalog Service owns the commercial description of products. Inventory quantitie
 - Manage categories.
 - Create and update product drafts.
 - Upload up to eight JPEG, PNG, or WebP images per product.
-- Publish and archive products.
+- Publish, archive, restore, and permanently delete products.
 - Expose public product search with filters, sorting, and pagination.
 - Restrict management operations to the `Admin` role.
 
@@ -18,10 +18,10 @@ Catalog Service owns the `ecommerce_catalog` PostgreSQL database. It applies its
 ## Product Lifecycle
 
 ```text
-Draft -> Published -> Archived
+Draft -> Published -> Archived -> Draft (restore)
 ```
 
-A product requires at least one image before publication. Archived products cannot be edited or republished.
+A product requires at least one image before publication and must retain an image while published. Archived products must be restored to draft before they can be edited or republished.
 
 ## Images
 
@@ -45,8 +45,22 @@ POST   /api/catalog/products
 PUT    /api/catalog/products/{productId}
 POST   /api/catalog/products/{productId}/publish
 POST   /api/catalog/products/{productId}/archive
+POST   /api/catalog/products/{productId}/restore
+DELETE /api/catalog/products/{productId}
 POST   /api/catalog/products/{productId}/images
 DELETE /api/catalog/products/{productId}/images/{imageId}
 ```
 
 All management endpoints require a valid JWT containing the `Admin` role.
+
+## Permanent Deletion
+
+Permanent deletion is restricted to archived products and requires explicit
+confirmation in the administration UI. Catalog deletes and verifies every
+physical image before removing the PostgreSQL aggregate. A storage failure
+keeps the product record and returns an error instead of leaving orphan files.
+
+Ordering and Review retain historical product identifiers and commercial
+snapshots because those records belong to their own services. New checkout
+operations resolve products through Catalog, so archived or deleted products
+cannot be purchased again.

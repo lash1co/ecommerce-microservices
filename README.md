@@ -192,6 +192,7 @@ Service.Infrastructure
 - `docs/demo-data-purchase-flow.md`: seeded products and real browser purchase flow.
 - `docs/identity-service.md`: registration, email confirmation, JWT, roles.
 - `docs/catalog-service.md`: products, categories, images, filters.
+- `docs/catalog-admin-lifecycle.md`: product editing, states, images, and permanent deletion.
 - `docs/inventory-service.md`: SQL Server stock and reservation model.
 - `docs/basket-service.md`: Redis basket and catalog price snapshots.
 - `docs/ordering-payment-saga.md`: checkout Saga and simulated payment.
